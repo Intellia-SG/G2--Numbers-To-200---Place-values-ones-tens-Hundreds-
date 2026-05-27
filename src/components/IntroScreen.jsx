@@ -28,7 +28,7 @@ export default function IntroScreen() {
     <div className="intro-screen" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-xl)', position: 'relative' }}>
       {/* Top Badge */}
       <div className="top-badge">
-        ✨ Singapore MOE Curriculum · Grade 2
+        ✨ MATHS· Grade 2
       </div>
 
       {/* Main Content */}
