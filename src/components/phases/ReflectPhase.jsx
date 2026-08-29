@@ -1,291 +1,238 @@
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useGame } from '../../context/GameContext';
-import BadgeDisplay from '../shared/BadgeDisplay';
-import Mascot from '../shared/Mascot';
-import SpeechBubble from '../shared/SpeechBubble';
-import Confetti from '../shared/Confetti';
-import { narrate, stopNarration } from '../../utils/audio';
-import { reflectNarration } from '../../utils/narration';
-
-const BADGE_INFO = {
-  'place-value-master':   { icon: '🏆', title: 'Place Value Master!',   description: 'Outstanding! You got 90%+ correct.' },
-  'place-value-explorer': { icon: '🌟', title: 'Place Value Explorer!',  description: 'Great job! You got 70%+ correct.' },
-  'place-value-learner':  { icon: '📚', title: 'Place Value Learner!',   description: 'Well done for finishing! Keep practising.' },
-};
+// src/components/phases/ReflectPhase.jsx
+import React, { useState, useEffect, useRef } from 'react';
+import './ReflectPhase.css';
+import Mascot from '../shared/Mascot.jsx';
+import { BADGES } from '../../utils/badgeEngine.js';
+import { calcStars } from '../../utils/scoring.js';
+import { useAudio } from '../../hooks/useAudio.js';
+import { reflectNarration, reflectCompleteNarration } from '../../utils/narration.js';
+import { generateSessionQuestions } from '../../utils/shuffle.js';
+import RAW_QUESTIONS from '../../data/questionBank.js';
 
 const REFLECT_QUESTIONS = [
   {
-    id: 'rq1',
-    prompt: 'What do we call the position of a digit in a number?',
-    options: ['Place value', 'Number value', 'Digit count', 'Number order'],
-    correct: 'Place value',
-    explanation: 'The position of a digit in a number is called its place value.',
-  },
-  {
-    id: 'rq2',
-    prompt: 'How many hundreds are in the number 175?',
-    options: ['1', '7', '5', '175'],
-    correct: '1',
-    explanation: '175 has 1 hundred (in the hundreds place), 7 tens, and 5 ones.',
-  },
-  {
-    id: 'rq3',
-    prompt: 'What does "expanded form" mean?',
+    q: "1. Pencil Factory Rule: If a factory packs pencils into crates of 100, boxes of 10, and single pencils, how is the number 158 organized?",
     options: [
-      'Breaking a number into hundreds + tens + ones',
-      'Writing a number in words',
-      'Making a number bigger',
-      'Counting forward by 10s',
+      "1 crate of 100, 5 boxes of 10, and 8 single pencils",
+      "5 crates of 100, 1 box of 10, and 8 single pencils",
+      "15 crates of 100 and 8 boxes",
     ],
-    correct: 'Breaking a number into hundreds + tens + ones',
-    explanation: "Expanded form shows each digit's value separately, e.g. 135 = 100 + 30 + 5.",
+    correct: 0,
+  },
+  {
+    q: "2. Comparing Numbers: Leo compares 147 and 139. Which place value column should he compare first?",
+    options: [
+      "Check Hundreds first (both have 1), then compare Tens (4 tens > 3 tens)",
+      "Look only at the ones digit first (9 > 7)",
+      "Count the total number of digits and pick the one with more letters",
+    ],
+    correct: 0,
+  },
+  {
+    q: "3. Trading & Regrouping: What happens when you collect 10 ten-rods in base-10 blocks?",
+    options: [
+      "You trade 10 tens to make 1 Hundred flat (100)",
+      "10 tens equal 10 ones",
+      "10 tens equal 1000",
+    ],
+    correct: 0,
   },
 ];
 
-export default function ReflectPhase() {
-  const { score, stars, questionsCorrect, questionsAnswered, maxStreak, badges, resetGame, audioEnabled } = useGame();
-  const [phase, setPhase] = useState('summary'); // 'summary' | 'quiz' | 'badge'
-  const [quizIndex, setQuizIndex] = useState(0);
-  const [quizAnswers, setQuizAnswers] = useState({});
-  const [showConfetti, setShowConfetti] = useState(false);
+export default function ReflectPhase({ state, dispatch }) {
+  const [answers, setAnswers]     = useState({});
+  const [journal, setJournal]     = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const { narrate, stopAll, sounds } = useAudio(state?.audioEnabled ?? true);
+  const narrated = useRef(false);
 
-  const earnedBadge = BADGE_INFO[badges[0]] || BADGE_INFO['place-value-learner'];
-  const accuracy = questionsAnswered > 0 ? Math.round((questionsCorrect / questionsAnswered) * 100) : 0;
+  const totalCorrect = state?.districtCorrect?.reduce((s, c) => s + (c || 0), 0) || 0;
+  const totalStars   = state?.districtScores?.reduce((s, sc) => {
+    if (sc === null || sc === undefined) return s;
+    return s + calcStars(sc);
+  }, 0) || 0;
 
   useEffect(() => {
-    if (audioEnabled) narrate(reflectNarration(stars), true);
-    setShowConfetti(true);
-    setTimeout(() => setShowConfetti(false), 4000);
-    return () => stopNarration();
-  }, [audioEnabled, stars]);
-
-  const handleQuizAnswer = (opt) => {
-    if (quizAnswers[quizIndex] !== undefined) return;
-    setQuizAnswers(prev => ({ ...prev, [quizIndex]: opt }));
-  };
-
-  const handleNextQuiz = () => {
-    if (quizIndex < REFLECT_QUESTIONS.length - 1) {
-      setQuizIndex(i => i + 1);
-    } else {
-      setPhase('badge');
-      if (audioEnabled) narrate([{ text: "Outstanding work! You've mastered numbers to 200!", style: 'celebration' }], true);
-      setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 4000);
+    if (!narrated.current) {
+      narrated.current = true;
+      narrate(reflectNarration());
     }
-  };
+    dispatch({ type: 'COMPLETE_PHASE', payload: 'reflect' });
+    return () => stopAll();
+  }, [dispatch, narrate, stopAll]);
 
-  const renderStars = (count) => (
-    <div style={{ display: 'flex', gap: 'var(--space-sm)', justifyContent: 'center', fontSize: '2.5rem', margin: 'var(--space-md) 0' }}>
-      {Array.from({ length: 3 }).map((_, i) => (
-        <motion.span
-          key={i}
-          initial={{ scale: 0, opacity: 0 }}
-          animate={{ scale: i < count ? 1 : 0.5, opacity: i < count ? 1 : 0.25 }}
-          transition={{ delay: i * 0.25, type: 'spring' }}
-        >⭐</motion.span>
-      ))}
-    </div>
-  );
-
-  // ── Summary screen
-  if (phase === 'summary') {
-    return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-xl)', textAlign: 'center' }}
-      >
-        <Confetti active={showConfetti} />
-
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', delay: 0.2 }}
-          style={{ fontSize: '4rem', marginBottom: 'var(--space-lg)' }}>
-          {stars === 3 ? '🎉' : stars === 2 ? '🌟' : '📚'}
-        </motion.div>
-
-        <h2 style={{ color: 'var(--accent-gold)', marginBottom: 'var(--space-md)' }}>
-          {stars === 3 ? 'Outstanding!' : stars === 2 ? 'Great Job!' : stars === 1 ? 'Good Effort!' : 'Thanks for Trying!'}
-        </h2>
-
-        {renderStars(stars)}
-
-        {/* Stats grid */}
-        <div className="glass-card" style={{ maxWidth: 440, margin: 'var(--space-xl) auto', width: '100%' }}>
-          <h3 style={{ color: 'var(--accent-gold)', marginBottom: 'var(--space-lg)', fontSize: '1.125rem' }}>📊 Your Results</h3>
-          {[
-            { label: 'Final Score', value: score, color: 'var(--accent-gold)' },
-            { label: 'Accuracy', value: `${accuracy}%`, color: accuracy >= 70 ? 'var(--success-green)' : 'var(--error-red)' },
-            { label: 'Correct Answers', value: `${questionsCorrect} / ${questionsAnswered}` },
-            { label: 'Best Streak', value: `🔥 ${maxStreak}` },
-          ].map(row => (
-            <div key={row.label} style={{
-              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              padding: 'var(--space-sm) 0',
-              borderBottom: '1px solid rgba(255,255,255,0.08)',
-            }}>
-              <span style={{ color: 'var(--text-secondary)', fontSize: '0.9375rem' }}>{row.label}</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '1.125rem', color: row.color || 'var(--text-primary)' }}>{row.value}</span>
-            </div>
-          ))}
-        </div>
-
-        <Mascot mood="happy" size={70} />
-        <div style={{ marginBottom: 'var(--space-xl)' }}>
-          <SpeechBubble text="Let's review what you learned about hundreds, tens, and ones!" />
-        </div>
-
-        <motion.button
-          className="btn btn-primary"
-          onClick={() => { stopNarration(); setPhase('quiz'); }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          style={{ fontSize: '1.125rem', padding: '14px 40px' }}
-        >
-          🧠 Take the Reflection Quiz!
-        </motion.button>
-      </motion.div>
-    );
+  function handleSelectOption(qIdx, optIdx) {
+    sounds.click();
+    setAnswers(prev => ({ ...prev, [qIdx]: optIdx }));
   }
 
-  // ── Reflection Quiz
-  if (phase === 'quiz') {
-    const q = REFLECT_QUESTIONS[quizIndex];
-    const userAnswer = quizAnswers[quizIndex];
-    const answered = userAnswer !== undefined;
+  function handleSubmit() {
+    setSubmitted(true);
+    stopAll();
+    sounds.badge();
+    narrate(reflectCompleteNarration());
+  }
 
+  function playAgain() {
+    dispatch({ type: 'RESET_SESSION' });
+    dispatch({ type: 'LOAD_QUESTIONS', payload: generateSessionQuestions(RAW_QUESTIONS) });
+    dispatch({ type: 'SET_PHASE', payload: 'intro' });
+  }
+
+  const earnedBadges = BADGES.filter(b => state?.badges?.includes(b.id));
+
+  if (submitted) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-xl)', maxWidth: 600, margin: '0 auto' }}>
-        {/* Quiz progress */}
-        <div style={{ display: 'flex', gap: 'var(--space-sm)', marginBottom: 'var(--space-xl)' }}>
-          {REFLECT_QUESTIONS.map((_, i) => (
-            <div key={i} style={{
-              width: 32, height: 4, borderRadius: 2,
-              background: i < quizIndex ? 'var(--success-green)' : i === quizIndex ? 'var(--accent-gold)' : 'rgba(255,255,255,0.2)',
-              transition: 'background 0.3s ease',
-            }} />
-          ))}
-        </div>
+      <div className="reflect-wrap">
+        <div className="trophy-card glass-card anim-bounce-in">
+          <div className="trophy-icon">🏆</div>
+          <h1 className="trophy-title headline">You're a Place Value Grand Master!</h1>
+          <p className="trophy-sub subheadline" style={{ color: 'var(--gold)' }}>
+            Hundreds, Tens &amp; Ones Mastery Complete ✅
+          </p>
 
-        <motion.div
-          key={quizIndex}
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -30 }}
-          className="glass-card"
-          style={{ width: '100%', marginBottom: 'var(--space-xl)' }}
-        >
-          <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: 'var(--space-md)' }}>
-            Question {quizIndex + 1} of {REFLECT_QUESTIONS.length}
-          </div>
-          <div className="question-prompt">{q.prompt}</div>
-
-          <div className="answer-options">
-            {q.options.map(opt => {
-              let cls = 'option-btn';
-              if (answered) {
-                if (opt === q.correct) cls += ' correct';
-                else if (opt === userAnswer) cls += ' wrong';
-              }
-              return (
-                <motion.button
-                  key={opt}
-                  className={cls}
-                  onClick={() => handleQuizAnswer(opt)}
-                  disabled={answered}
-                  whileHover={!answered ? { scale: 1.05 } : {}}
-                  whileTap={!answered ? { scale: 0.97 } : {}}
-                >
-                  {opt}
-                </motion.button>
-              );
-            })}
+          {/* Stats Breakdown */}
+          <div className="trophy-stats">
+            <div className="trophy-stat">
+              <span className="stat-value number-display">{totalCorrect}</span>
+              <span className="stat-label label-text">/ 100 Questions</span>
+            </div>
+            <div className="trophy-stat">
+              <span className="stat-value number-display">{state?.xp || 0}</span>
+              <span className="stat-label label-text">XP Earned ⭐</span>
+            </div>
+            <div className="trophy-stat">
+              <span className="stat-value number-display">{state?.maxStreak || 0}</span>
+              <span className="stat-label label-text">Best Streak 🔥</span>
+            </div>
           </div>
 
-          <AnimatePresence>
-            {answered && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                style={{
-                  marginTop: 'var(--space-md)',
-                  padding: 'var(--space-md)',
-                  background: userAnswer === q.correct ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.1)',
-                  borderRadius: 'var(--radius-md)',
-                  borderLeft: `4px solid ${userAnswer === q.correct ? 'var(--success-green)' : 'var(--error-red)'}`,
-                }}
-              >
-                <div style={{ fontWeight: 700, color: userAnswer === q.correct ? 'var(--success-green)' : 'var(--error-red)', marginBottom: 4 }}>
-                  {userAnswer === q.correct ? '✅ Correct!' : '❌ Not quite!'}
-                </div>
-                <div style={{ fontSize: '0.9375rem', color: 'var(--text-secondary)' }}>{q.explanation}</div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
+          {/* Stars */}
+          <div className="trophy-stars">
+            {[...Array(Math.min(Math.max(totalStars, 3), 30))].map((_, i) => (
+              <span key={i} style={{ fontSize: '1.3rem', animationDelay: `${i * 0.05}s` }} className="anim-bounce-in">
+                ⭐
+              </span>
+            ))}
+          </div>
 
-        <AnimatePresence>
-          {answered && (
-            <motion.button
-              className="btn btn-primary"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              onClick={handleNextQuiz}
-              style={{ fontSize: '1.125rem', padding: '14px 36px' }}
-            >
-              {quizIndex < REFLECT_QUESTIONS.length - 1 ? 'Next Question →' : '🏆 See My Badge!'}
-            </motion.button>
+          {/* Badges */}
+          {earnedBadges.length > 0 && (
+            <div className="trophy-badges">
+              <p className="label-text" style={{ color: 'var(--text-muted)', textAlign: 'center', marginBottom: '6px' }}>
+                Badges Unlocked
+              </p>
+              <div className="badge-list">
+                {earnedBadges.map(b => (
+                  <div key={b.id} className="badge-pill">
+                    <span style={{ fontSize: '1.3rem' }}>{b.icon}</span>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                      <span style={{ fontWeight: 800 }}>{b.label}</span>
+                      <span className="badge-desc label-text">{b.description}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
-        </AnimatePresence>
+
+          <div className="trophy-actions">
+            <button className="btn btn-primary trophy-cta" onClick={playAgain}>
+              🔄 Play Again
+            </button>
+            <button className="btn btn-outline" onClick={() => dispatch({ type: 'SET_PHASE', payload: 'intro' })}>
+              🏠 Home
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
-  // ── Badge screen
-  if (phase === 'badge') {
-    return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-xl)', textAlign: 'center' }}
-      >
-        <Confetti active={showConfetti} />
+  return (
+    <div className="reflect-wrap">
+      <div className="reflect-card glass-card anim-slide-up">
+        <div className="reflect-header">
+          <span className="reflect-badge">📓 Learning Reflection &amp; Scorecard</span>
+          <h2 className="reflect-title subheadline">Reflect on Your Place Value Journey</h2>
+        </div>
 
-        <h2 style={{ color: 'var(--accent-gold)', marginBottom: 'var(--space-xl)' }}>🏅 You Earned a Badge!</h2>
+        <Mascot mood="curious" message="Let's review what we learned and check your final scorecard!" size="sm" />
 
-        <BadgeDisplay
-          icon={earnedBadge.icon}
-          title={earnedBadge.title}
-          description={earnedBadge.description}
-          stars={stars}
-        />
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-          style={{ marginTop: 'var(--space-2xl)' }}
-        >
-          <p style={{ marginBottom: 'var(--space-xl)', maxWidth: 400 }}>
-            You've completed the <strong style={{ color: 'var(--accent-gold)' }}>Numbers to 200</strong> module.
-            You can replay to improve your score and earn more stars!
+        {/* Self-assessment Concept Check */}
+        <div className="reflect-quiz-container">
+          <p className="body-text" style={{ color: 'var(--gold)', fontWeight: 800 }}>
+            🧠 Place Value Application Check:
           </p>
+          {REFLECT_QUESTIONS.map((qObj, qIdx) => (
+            <div key={qIdx} className="reflect-q-item">
+              <p className="reflect-q-text">{qObj.q}</p>
+              <div className="reflect-opt-row">
+                {qObj.options.map((opt, oIdx) => {
+                  const isSelected = answers[qIdx] === oIdx;
+                  return (
+                    <button
+                      key={oIdx}
+                      className={`option-btn ${isSelected ? 'selected' : ''}`}
+                      onClick={() => handleSelectOption(qIdx, oIdx)}
+                      style={{ textAlign: 'left', minHeight: '44px', fontSize: '1rem', padding: '10px 14px' }}
+                    >
+                      <span>{opt}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
 
-          <div style={{ display: 'flex', gap: 'var(--space-md)', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <motion.button
-              className="btn btn-primary"
-              onClick={() => { stopNarration(); resetGame(); }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              style={{ fontSize: '1.125rem', padding: '14px 36px' }}
-            >
-              🔄 Play Again!
-            </motion.button>
+        {/* Journal Entry */}
+        <div className="reflect-journal">
+          <label className="reflect-label body-text" htmlFor="journal-input">
+            Write one key Place Value rule or fact you mastered:
+          </label>
+          <textarea
+            id="journal-input"
+            className="reflect-textarea"
+            placeholder="e.g. 10 tens = 100, and we always compare the hundreds place first!"
+            value={journal}
+            onChange={e => setJournal(e.target.value)}
+            rows={2}
+            aria-label="Learning journal entry"
+          />
+
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
+            <span style={{ fontSize: '0.8rem', color: '#a0a0b8', alignSelf: 'center' }}>Quick insert:</span>
+            {[
+              '10 tens make 1 Hundred (100)',
+              'Compare hundreds first, then tens, then ones',
+              '100 + 40 + 7 = 147',
+            ].map(ex => (
+              <button
+                key={ex}
+                type="button"
+                onClick={() => setJournal(ex)}
+                className="quick-insert-btn"
+              >
+                ✨ {ex}
+              </button>
+            ))}
           </div>
-        </motion.div>
-      </motion.div>
-    );
-  }
+        </div>
 
-  return null;
+        {/* Performance Snapshot */}
+        <div className="reflect-stats">
+          <div className="reflect-stat-pill">⭐ {state?.xp || 0} XP Earned</div>
+          <div className="reflect-stat-pill">✅ {totalCorrect}/100 Correct</div>
+          <div className="reflect-stat-pill">🔥 Best Streak: {state?.maxStreak || 0}</div>
+        </div>
+
+        <div className="reflect-actions">
+          <button className="btn btn-primary btn-lg" onClick={handleSubmit}>
+            🌟 Submit Reflection &amp; View Trophy Scorecard!
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }

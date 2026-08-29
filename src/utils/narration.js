@@ -1,202 +1,160 @@
-// Narration Scripts for Numbers to 200
-// All text matches on-screen UI text exactly
-// Content policy: paragraphs & questions only, never titles
+// src/utils/narration.js
+// Pedagogical narration scripts for PlaceValueQuest (Grade 2 Place Value)
+// 1:1 Strict Parity with scripts/generate_audio.js and UI on-screen text
 
-import { say, ask, cheer, emphasize, think, celebrate, encourage } from './audio.js';
+function say(text) { return { text, style: 'statement' }; }
+function ask(text) { return { text, style: 'question' }; }
+function cheer(text) { return { text, style: 'celebration' }; }
+function emphasize(text) { return { text, style: 'emphasis' }; }
+function think(text) { return { text, style: 'thinking' }; }
+function celebrate(text) { return { text, style: 'celebration' }; }
+function instruct(text) { return { text, style: 'instruction' }; }
+function encourage(text) { return { text, style: 'encouragement' }; }
 
-/**
- * Intro Screen Narration (3 segments)
- */
+// ── 01. Intro Screen ────────────────────────────────────────────────────────
 export function introNarration() {
   return [
     ask("Ready to explore numbers beyond 100?"),
-    say("Join Xiao Ming on a journey to understand numbers 101 to 200 through stories, simulations, and fun games!"),
-    think("Let's discover how hundreds, tens, and ones work together to make bigger numbers."),
+    say("Join Leo and Maya on an adventure to master hundreds, tens, and ones through stories, interactive labs, and boss battles!"),
+    think("Let's discover how place value builds every number up to 200."),
   ];
 }
 
-/**
- * Wonder Phase Narration (4 segments)
- */
+// ── 02. Wonder Phase ────────────────────────────────────────────────────────
 export function wonderNarration() {
   return [
     ask("I have 1 hundred, 3 tens and 5 ones. What number am I?"),
     think("Let's think about this together."),
     emphasize("When we count past ninety-nine, we reach one hundred."),
-    say("One hundred is a very special number. It's made of 10 tens!"),
+    say("One hundred is a very special number. It is made of 10 tens!"),
   ];
 }
 
-/**
- * Story Phase - Scene 1 Narration (5 segments)
- */
-export function storyScene1Narration() {
-  return [
-    say("Xiao Ming went to the market one sunny morning."),
-    say("He saw a big box filled with mangoes."),
-    emphasize("The sign said: 100 mangoes in this box!"),
-    think("Xiao Ming wondered, what does 100 really mean?"),
-    say("The shopkeeper explained: 100 is the same as 10 groups of 10. That's 10 tens!"),
-  ];
-}
-
-/**
- * Story Phase - Scene 2 Narration (5 segments)
- */
-export function storyScene2Narration() {
-  return [
-    say("Next, Xiao Ming saw bags of mangoes on the table."),
-    say("Each bag had exactly 10 mangoes."),
-    say("There were 4 bags, plus 7 single mangoes on the side."),
-    emphasize("The shopkeeper said: That's 1 hundred, 4 tens, and 7 ones."),
-    say("Together, they make 147 mangoes!"),
-  ];
-}
-
-/**
- * Story Phase - Scene 3 Narration (4 segments)
- */
-export function storyScene3Narration() {
-  return [
-    say("The shopkeeper showed Xiao Ming a special chart."),
-    emphasize("It had three columns: Hundreds, Tens, and Ones."),
-    say("Each digit in a number has its own place and its own value."),
-    celebrate("Now Xiao Ming understood! The position of each digit tells us how much it's worth!"),
-  ];
-}
-
-/**
- * Simulate Phase - Station A Introduction (3 segments)
- */
-export function simulateStationAIntro() {
-  return [
-    think("Welcome to Station A: Build It!"),
-    say("You'll see a number on the screen. Your job is to build it using base-ten blocks."),
-    say("Drag the correct number of hundreds, tens, and ones blocks to the chart."),
-  ];
-}
-
-/**
- * Simulate Phase - Station B Introduction (3 segments)
- */
-export function simulateStationBIntro() {
-  return [
-    think("Welcome to Station B: Read It!"),
-    say("You'll see blocks arranged on the place value chart."),
-    say("Can you figure out what number they represent? Choose the correct answer!"),
-  ];
-}
-
-/**
- * Simulate Phase - Station C Introduction (3 segments)
- */
-export function simulateStationCIntro() {
-  return [
-    think("Welcome to Station C: Compare It!"),
-    ask("Which number is greater?"),
-    say("Look at both arrangements carefully and decide: greater than, less than, or equal to?"),
-  ];
-}
-
-/**
- * Simulate Phase - Correct Answer Feedback (2 segments)
- */
-export function simulateCorrectNarration() {
-  return [
-    encourage("That's correct! Well done!"),
-    celebrate("You're really understanding place value!"),
-  ];
-}
-
-/**
- * Simulate Phase - Incorrect Answer Feedback (2 segments)
- */
-export function simulateIncorrectNarration() {
-  return [
-    encourage("Not quite right, but that's okay!"),
-    think("Let's try again. Look carefully at each place value column."),
-  ];
-}
-
-/**
- * Play Phase - Introduction (2 segments)
- */
-export function playIntroNarration() {
-  return [
-    say("Now it's time to test your skills with 100 questions!"),
-    encourage("Answer correctly to build your streak and earn bonus points. You've got this!"),
-  ];
-}
-
-/**
- * Play Phase - Streak Milestone Narration
- * @param {number} streak - Current streak count
- * @returns {Array} - Narration segments
- */
-export function streakNarration(streak) {
-  if (streak === 3) {
-    return [
-      celebrate("Amazing! You've got a 3-question streak!"),
-      encourage("Keep going to earn even more bonus points!"),
-    ];
-  } else if (streak === 5) {
-    return [
-      celebrate("Incredible! 5 in a row! You're on fire!"),
-      cheer("You're earning maximum bonus points now!"),
-    ];
-  } else if (streak === 10) {
-    return [
-      celebrate("Wow! 10 correct answers in a row! You're a place value master!"),
-      cheer("Keep up this amazing work!"),
-    ];
+// ── 03. Story Phase (4 Panels) ──────────────────────────────────────────────
+export function storyNarration(panelIdx = 0) {
+  switch (panelIdx) {
+    case 0:
+      return [
+        say("Leo and Maya visited the sunny fresh fruit market with their class."),
+        say("They saw a giant wooden crate packed with 100 sweet golden mangoes!"),
+        emphasize("That is 10 rows of 10 mangoes = 100!"),
+        say("10 tens make One Hundred!"),
+      ];
+    case 1:
+      return [
+        say("100 is a super special number!"),
+        say("The friendly storekeeper showed Leo and Maya that 100 mangoes in a crate is the same as 10 tens."),
+        emphasize("On our Place Value chart: 1 in the Hundreds place, 0 in Tens, and 0 in Ones!"),
+      ];
+    case 2:
+      return [
+        say("Then the storekeeper packed an order: 1 big crate of 100 mangoes, 4 bags of 10 mangoes, and 7 single mangoes."),
+        emphasize("Together, they make: 1 hundred + 4 tens + 7 ones = 147!"),
+        say("100 + 40 + 7 = 147!"),
+      ];
+    case 3:
+      return [
+        say("Place value works for all numbers!"),
+        say("To compare 120 and 98, look at the hundreds place first."),
+        emphasize("120 has 1 hundred, but 98 has 0 hundreds."),
+        cheer("That is why 120 is always greater than 98!"),
+      ];
+    default:
+      return [say("Let's continue our place value journey!")];
   }
-  return [];
 }
 
-/**
- * Reflect Phase - Summary Narration
- * @param {number} stars - Number of stars earned (0-3)
- * @returns {Array} - Narration segments
- */
-export function reflectNarration(stars) {
-  const segments = [];
-  
-  if (stars === 3) {
-    segments.push(celebrate("Outstanding work! You earned 3 stars!"));
-    segments.push(cheer("You've mastered numbers to 200!"));
-  } else if (stars === 2) {
-    segments.push(celebrate("Great job! You earned 2 stars!"));
-    segments.push(encourage("You're doing really well with place value!"));
-  } else if (stars === 1) {
-    segments.push(encourage("Good effort! You earned 1 star!"));
-    segments.push(say("Keep practicing and you'll get even better!"));
-  } else {
-    segments.push(encourage("Thanks for trying!"));
-    segments.push(say("Practice makes progress. Try again to improve your score!"));
+// ── 04. Simulate Phase (4 Stations) ─────────────────────────────────────────
+export function simStationIntro(stationIdx = 0) {
+  switch (stationIdx) {
+    case 0:
+      return [
+        instruct("Welcome to Station A: Base-10 Block Factory!"),
+        say("Stamp Hundreds flats, Tens rods, and Ones cubes to build the target number."),
+        think("Use the regrouping tool when you collect 10 ones or 10 tens!"),
+      ];
+    case 1:
+      return [
+        instruct("Welcome to Station B: Mystery Number Vault!"),
+        say("Turn the Hundreds, Tens, and Ones dials to decode the mystery number clues."),
+        think("Match the expanded form to crack open the treasure chest!"),
+      ];
+    case 2:
+      return [
+        instruct("Welcome to Station C: Balance Scale Comparison!"),
+        say("Weigh two numbers on the balance scale."),
+        ask("Compare the hundreds, tens, and ones to choose less than, greater than, or equal to!"),
+      ];
+    case 3:
+      return [
+        instruct("Welcome to Station D: Number Line Rocket Launch!"),
+        say("Slide the rocket to the exact target number on the number line."),
+        cheer("Position the rocket accurately to launch into space!"),
+      ];
+    default:
+      return [say("Explore the simulation station!")];
   }
-  
-  segments.push(say("Let's review what you learned about hundreds, tens, and ones."));
-  segments.push(ask("Are you ready to see your achievements?"));
-  
-  return segments;
 }
 
-/**
- * Generic celebration for milestones
- */
-export function genericCelebration() {
+// ── 05. Play Phase ──────────────────────────────────────────────────────────
+export function playQuestionNarration(questionText) {
+  return [say(questionText)];
+}
+
+export function playCorrectNarration(streak = 1) {
+  if (streak >= 10) return [celebrate("Unstoppable! 10 in a row! You are a Place Value Legend!")];
+  if (streak >= 5)  return [celebrate("Incredible streak! 5 in a row! You're on fire!")];
+  if (streak >= 3)  return [cheer("Spot on! 3 in a row! Bonus points unlocked!")];
+  return [cheer("That's correct! Well done!")];
+}
+
+export function playWrongNarration() {
   return [
-    celebrate("Fantastic work!"),
-    cheer("You're doing an amazing job!"),
+    encourage("Not quite, but you're learning!"),
+    think("Look at each place value column carefully and try the next one!"),
   ];
 }
 
-/**
- * Generic encouragement
- */
-export function genericEncouragement() {
+export function playHint1Narration() {
+  return [think("Here is a helpful clue! Check the first hint.")];
+}
+
+export function playHint2Narration() {
+  return [think("Here is a deeper hint to guide you to the answer.")];
+}
+
+export function districtCompleteNarration() {
   return [
-    encourage("Keep trying! You're learning!"),
-    think("Every mistake helps us learn something new."),
+    celebrate("World Complete! You conquered all 10 questions in this world!"),
+    cheer("Ready to challenge the boss or travel to the next world?"),
+  ];
+}
+
+export function bossStartNarration() {
+  return [
+    emphasize("Boss Battle activated!"),
+    say("Answer all challenge questions correctly to defeat the boss and claim your badge!"),
+  ];
+}
+
+export function bossWinNarration() {
+  return [
+    celebrate("Victory! You defeated the boss and claimed your special badge!"),
+    cheer("You are truly mastering Place Value!"),
+  ];
+}
+
+// ── 06. Reflect Phase ───────────────────────────────────────────────────────
+export function reflectNarration() {
+  return [
+    say("Welcome to the Reflection Phase!"),
+    think("Let's review the key rules of place value, check your understanding, and see your scorecard."),
+  ];
+}
+
+export function reflectCompleteNarration() {
+  return [
+    celebrate("Outstanding work! You have mastered Grade 2 Place Value to 200!"),
+    cheer("You've earned your Grand Master Trophy!"),
   ];
 }

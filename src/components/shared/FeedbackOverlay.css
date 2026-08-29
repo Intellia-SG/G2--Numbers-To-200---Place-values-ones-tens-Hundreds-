@@ -1,0 +1,60 @@
+/* src/components/shared/FeedbackOverlay.css */
+.feedback-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 6, 26, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.feedback-card {
+  max-width: 440px;
+  width: 100%;
+  border-radius: var(--radius-xl);
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  border: 2px solid;
+}
+
+.fb-correct {
+  background: linear-gradient(180deg, #133a22 0%, #0d2818 100%);
+  border-color: #22c55e;
+}
+
+.fb-incorrect {
+  background: linear-gradient(180deg, #3d1b28 0%, #29101c 100%);
+  border-color: #f59e0b;
+}
+
+.fb-icon {
+  font-size: 3rem;
+  margin-bottom: 8px;
+}
+
+.fb-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+  margin-bottom: 10px;
+  color: #ffffff;
+}
+
+.fb-explanation {
+  font-family: var(--font-body);
+  font-size: 1.08rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+.fb-btn {
+  width: 100%;
+}

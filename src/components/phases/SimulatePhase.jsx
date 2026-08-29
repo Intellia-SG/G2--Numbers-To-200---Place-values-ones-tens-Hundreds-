@@ -1,165 +1,133 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useGame } from '../../context/GameContext';
-import Mascot from '../shared/Mascot';
-import StationBuild from '../simulation/StationBuild';
-import StationRead from '../simulation/StationRead';
-import StationCompare from '../simulation/StationCompare';
-import { narrate, stopNarration } from '../../utils/audio';
+// src/components/phases/SimulatePhase.jsx
+import React, { useEffect, useRef } from 'react';
+import './SimulatePhase.css';
+import BaseTenFactoryStation from '../simulations/BaseTenFactoryStation.jsx';
+import MysteryDecoderStation from '../simulations/MysteryDecoderStation.jsx';
+import BalanceScaleStation from '../simulations/BalanceScaleStation.jsx';
+import NumberLineRocketStation from '../simulations/NumberLineRocketStation.jsx';
+import { useAudio } from '../../hooks/useAudio.js';
+import { simStationIntro } from '../../utils/narration.js';
 
 const STATIONS = [
-  { id: 'stationA', label: 'Station A', title: 'Build It', icon: '🏗️', description: 'Drag blocks to build the given number.' },
-  { id: 'stationB', label: 'Station B', title: 'Read It', icon: '📖', description: 'Look at the blocks and find the number.' },
-  { id: 'stationC', label: 'Station C', title: 'Compare It', icon: '⚖️', description: 'Compare two numbers using >, < or =.' },
+  { id: 0, label: 'A', name: 'Base-10 Builder', icon: '🧱', desc: 'Stamp & build target numbers' },
+  { id: 1, label: 'B', name: 'Mystery Decoder', icon: '🗝️', desc: 'Decode secret vault numbers' },
+  { id: 2, label: 'C', name: 'Balance Scale',   icon: '⚖️', desc: 'Compare numbers on the scale' },
+  { id: 3, label: 'D', name: 'Rocket Launch',   icon: '🚀', desc: 'Position & launch on number line' },
 ];
 
-export default function SimulatePhase() {
-  const { advancePhase, audioEnabled, completeStation, simulateProgress } = useGame();
-  const [currentStation, setCurrentStation] = useState(null); // null = overview
+export default function SimulatePhase({ state, dispatch }) {
+  const { narrate, stopAll } = useAudio(state?.audioEnabled ?? true);
+  const prevStation = useRef(-1);
 
-  const allDone = STATIONS.every(s => simulateProgress[s.id]?.completed);
+  const s = state?.currentSimStation || 0;
 
-  const handleStationComplete = (stationId) => {
-    completeStation(stationId);
-    stopNarration();
-    setCurrentStation(null);
-  };
+  useEffect(() => {
+    if (prevStation.current !== s) {
+      prevStation.current = s;
+      stopAll();
+      setTimeout(() => narrate(simStationIntro(s)), 400);
+    }
+  }, [s, narrate, stopAll]);
 
-  const handleContinue = () => {
-    stopNarration();
-    advancePhase();
-  };
+  useEffect(() => {
+    return () => stopAll();
+  }, [stopAll]);
 
-  if (currentStation === 'stationA') {
-    return (
-      <div style={{ minHeight: '100vh', padding: 'var(--space-2xl) var(--space-xl) var(--space-xl)' }}>
-        <button className="btn btn-secondary" onClick={() => { stopNarration(); setCurrentStation(null); }}
-          style={{ marginBottom: 'var(--space-lg)' }}>← Back to Stations</button>
-        <StationBuild audioEnabled={audioEnabled} onComplete={() => handleStationComplete('stationA')} />
-      </div>
-    );
-  }
-  if (currentStation === 'stationB') {
-    return (
-      <div style={{ minHeight: '100vh', padding: 'var(--space-2xl) var(--space-xl) var(--space-xl)' }}>
-        <button className="btn btn-secondary" onClick={() => { stopNarration(); setCurrentStation(null); }}
-          style={{ marginBottom: 'var(--space-lg)' }}>← Back to Stations</button>
-        <StationRead audioEnabled={audioEnabled} onComplete={() => handleStationComplete('stationB')} />
-      </div>
-    );
-  }
-  if (currentStation === 'stationC') {
-    return (
-      <div style={{ minHeight: '100vh', padding: 'var(--space-2xl) var(--space-xl) var(--space-xl)' }}>
-        <button className="btn btn-secondary" onClick={() => { stopNarration(); setCurrentStation(null); }}
-          style={{ marginBottom: 'var(--space-lg)' }}>← Back to Stations</button>
-        <StationCompare audioEnabled={audioEnabled} onComplete={() => handleStationComplete('stationC')} />
-      </div>
-    );
+  function handleStationComplete(stationIdx) {
+    stopAll();
+    dispatch({ type: 'COMPLETE_SIM_STATION', payload: stationIdx });
+    if (stationIdx < 3) {
+      setTimeout(() => dispatch({ type: 'ADVANCE_SIM_STATION' }), 600);
+    } else {
+      setTimeout(() => dispatch({ type: 'SET_PHASE', payload: 'play' }), 900);
+    }
   }
 
-  // Station overview
+  function goToPrev() {
+    stopAll();
+    dispatch({ type: 'PREV_SIM_STATION' });
+  }
+
+  function goToNext() {
+    stopAll();
+    dispatch({ type: 'ADVANCE_SIM_STATION' });
+  }
+
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      padding: 'var(--space-2xl) var(--space-xl) var(--space-xl)',
-    }}>
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        style={{ textAlign: 'center', marginBottom: 'var(--space-2xl)' }}
-      >
-        <h2 style={{ color: 'var(--accent-gold)', marginBottom: 'var(--space-md)' }}>🔬 Simulate Phase</h2>
-        <p>Explore all three stations to earn your bonus points. Complete them in any order!</p>
-      </motion.div>
-
-      {/* Station cards */}
-      <div style={{ display: 'flex', gap: 'var(--space-xl)', flexWrap: 'wrap', justifyContent: 'center', maxWidth: 900, marginBottom: 'var(--space-2xl)' }}>
-        {STATIONS.map((station, i) => {
-          const done = simulateProgress[station.id]?.completed;
-          return (
-            <motion.div
-              key={station.id}
-              className="glass-card"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.15 }}
-              style={{
-                minWidth: 220,
-                maxWidth: 260,
-                textAlign: 'center',
-                cursor: 'pointer',
-                border: done ? '2px solid var(--success-green)' : '1px solid rgba(255,255,255,0.1)',
-                position: 'relative',
-                overflow: 'visible',
+    <div className="sim-wrap">
+      <div className="sim-card glass-card">
+        {/* Stations Tab Bar */}
+        <div className="sim-tabs" role="tablist">
+          {STATIONS.map((st) => (
+            <button
+              key={st.id}
+              role="tab"
+              aria-selected={s === st.id}
+              className={`sim-tab ${s === st.id ? 'active' : ''} ${state?.simStationsComplete?.[st.id] ? 'done' : ''}`}
+              onClick={() => {
+                if (st.id > s && !state?.simStationsComplete?.[s]) return;
+                stopAll();
+                if (st.id > s) {
+                  for (let i = 0; i < st.id - s; i++) dispatch({ type: 'ADVANCE_SIM_STATION' });
+                } else if (st.id < s) {
+                  for (let i = 0; i < s - st.id; i++) dispatch({ type: 'PREV_SIM_STATION' });
+                }
               }}
-              onClick={() => !done && setCurrentStation(station.id)}
-              whileHover={!done ? { scale: 1.04, y: -4 } : {}}
+              aria-label={`Station ${st.label}: ${st.name}`}
+              disabled={st.id > s && !state?.simStationsComplete?.[s]}
             >
-              {done && (
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  style={{
-                    position: 'absolute',
-                    top: -12, right: -12,
-                    width: 28, height: 28,
-                    borderRadius: '50%',
-                    background: 'var(--success-green)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '0.875rem',
-                    fontWeight: 700,
-                  }}
-                >✓</motion.div>
-              )}
-              <div style={{ fontSize: '3rem', marginBottom: 'var(--space-md)' }}>{station.icon}</div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', color: done ? 'var(--success-green)' : 'var(--accent-gold)', marginBottom: 'var(--space-sm)' }}>
-                {station.title}
-              </div>
-              <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: 'var(--space-lg)' }}>
-                {station.description}
-              </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: 'var(--space-md)' }}>
-                +15 points
-              </div>
-              <button
-                className={done ? 'btn btn-secondary' : 'btn btn-primary'}
-                onClick={(e) => { e.stopPropagation(); if (!done) setCurrentStation(station.id); }}
-                style={{ width: '100%', opacity: done ? 0.7 : 1 }}
-              >
-                {done ? '✓ Completed' : 'Start →'}
-              </button>
-            </motion.div>
-          );
-        })}
-      </div>
+              <span className="tab-icon">{state?.simStationsComplete?.[st.id] ? '✅' : st.icon}</span>
+              <span className="tab-name">{st.name}</span>
+            </button>
+          ))}
+        </div>
 
-      {/* Mascot */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-md)', marginBottom: 'var(--space-xl)' }}>
-        <Mascot mood={allDone ? 'happy' : 'thinking'} size={70} />
-      </div>
+        {/* Station Content Area */}
+        <div className="sim-station-area" role="tabpanel" key={s}>
+          {s === 0 && <BaseTenFactoryStation onComplete={() => handleStationComplete(0)} audioEnabled={state?.audioEnabled} />}
+          {s === 1 && <MysteryDecoderStation onComplete={() => handleStationComplete(1)} audioEnabled={state?.audioEnabled} />}
+          {s === 2 && <BalanceScaleStation onComplete={() => handleStationComplete(2)} audioEnabled={state?.audioEnabled} />}
+          {s === 3 && <NumberLineRocketStation onComplete={() => handleStationComplete(3)} audioEnabled={state?.audioEnabled} />}
+        </div>
 
-      {/* Continue button */}
-      <AnimatePresence>
-        {(
-          <motion.button
-            className="btn btn-primary"
-            onClick={handleContinue}
-            style={{
-              fontSize: '1.125rem',
-              padding: '14px 40px',
-              opacity: allDone ? 1 : 0.5,
-            }}
-            whileHover={allDone ? { scale: 1.05 } : {}}
-            title={allDone ? '' : 'Complete all stations to continue'}
-          >
-            {allDone ? '🎮 Go to Play Phase!' : `Complete all stations to continue (${STATIONS.filter(s => simulateProgress[s.id]?.completed).length}/${STATIONS.length})`}
-          </motion.button>
-        )}
-      </AnimatePresence>
+        {/* Footer Navigation */}
+        <div className="sim-footer">
+          <button className="btn btn-outline btn-sm" onClick={goToPrev} disabled={s === 0}>
+            ← Previous Station
+          </button>
+          <div className="sim-progress-dots">
+            {STATIONS.map((st) => (
+              <span
+                key={st.id}
+                className={`sim-dot ${s === st.id ? 'active' : ''} ${state?.simStationsComplete?.[st.id] ? 'done' : ''}`}
+              />
+            ))}
+          </div>
+          {s < 3 ? (
+            <button
+              className={state?.simStationsComplete?.[s] ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm"}
+              onClick={goToNext}
+              disabled={!state?.simStationsComplete?.[s]}
+            >
+              Next Station →
+            </button>
+          ) : state?.simStationsComplete?.[3] ? (
+            <button
+              className="btn btn-primary btn-sm"
+              onClick={() => {
+                stopAll();
+                dispatch({ type: 'SET_PHASE', payload: 'play' });
+              }}
+            >
+              Practice! 🎮
+            </button>
+          ) : (
+            <button className="btn btn-outline btn-sm" disabled>
+              Next Station →
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

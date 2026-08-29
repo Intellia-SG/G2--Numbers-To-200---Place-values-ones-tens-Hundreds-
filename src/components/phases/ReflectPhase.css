@@ -1,0 +1,246 @@
+/* src/components/phases/ReflectPhase.css */
+.reflect-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 12px 16px 24px;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.reflect-card {
+  width: 100%;
+  max-width: 720px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+.reflect-header {
+  text-align: center;
+}
+
+.reflect-badge {
+  display: inline-block;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 6px;
+}
+
+.reflect-title {
+  color: #ffffff;
+  margin: 0;
+}
+
+.reflect-quiz-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: rgba(0, 0, 0, 0.22);
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.reflect-q-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reflect-q-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: #ffffff;
+  margin: 0;
+}
+
+.reflect-opt-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reflect-journal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reflect-label {
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.reflect-textarea {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-md);
+  color: #ffffff;
+  padding: 10px 14px;
+  font-size: 1rem;
+  outline: none;
+  resize: vertical;
+  min-height: 54px;
+}
+
+.reflect-textarea:focus {
+  border-color: var(--gold);
+}
+
+.quick-insert-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fcd34d;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  transition: var(--transition-fast);
+  cursor: pointer;
+}
+
+.quick-insert-btn:hover {
+  background: var(--gold);
+  color: #18181b;
+}
+
+.reflect-stats {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.reflect-stat-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-pill);
+  padding: 8px 16px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.reflect-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+/* ── Trophy Scorecard ────────────────────────────────────────────────────── */
+.trophy-card {
+  width: 100%;
+  max-width: 640px;
+  padding: 30px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.trophy-icon {
+  font-size: 4.5rem;
+  margin-bottom: 8px;
+}
+
+.trophy-title {
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.trophy-sub {
+  margin-bottom: 18px;
+}
+
+.trophy-stats {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.trophy-stat {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 130px;
+}
+
+.stat-value {
+  color: var(--gold);
+  line-height: 1;
+}
+
+.stat-label {
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.trophy-stars {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 480px;
+  margin-bottom: 16px;
+}
+
+.trophy-badges {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.badge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.badge-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.badge-desc {
+  color: var(--text-muted);
+}
+
+.trophy-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.trophy-cta {
+  font-size: 1.2rem;
+  padding: 14px 36px;
+}

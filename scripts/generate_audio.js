@@ -1,4 +1,5 @@
-// Audio Generation Script for Numbers to 200
+// scripts/generate_audio.js
+// Audio Generation Script for Grade 2 Place Value
 // Generates pre-rendered .mp3 files using the ElevenLabs API
 // and writes src/utils/audioMap.js for zero-latency static playback.
 //
@@ -14,7 +15,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
 
-// ── Load .env.local manually (Node has no Vite env loader) ─────────────────
+// ── Load .env.local manually ────────────────────────────────────────────────
 function loadEnvLocal() {
   const envPath = path.join(__dirname, '..', '.env.local');
   if (!fs.existsSync(envPath)) return;
@@ -36,7 +37,7 @@ const VOICE_ID = 'Xb7hH8MSUJpSbSDYk0k2'; // Alice — Clear, Engaging Educator
 const MODEL_ID = 'eleven_multilingual_v2';
 const API_KEY  = process.env.VITE_ELEVENLABS_API_KEY;
 
-// Per-style voice settings tuned to the pacing guidance in audio_generation_pipeline.md
+// Voice settings tuned to young learners
 const VOICE_SETTINGS = {
   celebration:  { stability: 0.16, similarity_boost: 0.48, style: 0.70, use_speaker_boost: true },
   encouragement:{ stability: 0.20, similarity_boost: 0.54, style: 0.58, use_speaker_boost: true },
@@ -47,106 +48,84 @@ const VOICE_SETTINGS = {
   instruction:  { stability: 0.22, similarity_boost: 0.56, style: 0.44, use_speaker_boost: true },
 };
 
-// ── Narration phrases (paragraphs & questions only — never titles) ──────────
-// Content policy: matches narration.js exactly for strict parity
+// ── Narration phrases (Strict 1:1 parity with narration.js & UI) ─────────────
 const PHRASES = [
-  // Intro Screen (introNarration)
-  { text: "Ready to explore numbers beyond 100?",                                                                           style: 'question'      },
-  { text: "Join Xiao Ming on a journey to understand numbers 101 to 200 through stories, simulations, and fun games!",     style: 'statement'     },
-  { text: "Let's discover how hundreds, tens, and ones work together to make bigger numbers.",                              style: 'thinking'      },
+  // Intro Screen
+  { text: "Ready to explore numbers beyond 100?",                                                                                    style: 'question'      },
+  { text: "Join Leo and Maya on an adventure to master hundreds, tens, and ones through stories, interactive labs, and boss battles!",style: 'statement'     },
+  { text: "Let's discover how place value builds every number up to 200.",                                                           style: 'thinking'      },
 
-  // Wonder Phase (wonderNarration)
-  { text: "I have 1 hundred, 3 tens and 5 ones. What number am I?",                                                        style: 'question'      },
-  { text: "Let's think about this together.",                                                                               style: 'thinking'      },
-  { text: "When we count past ninety-nine, we reach one hundred.",                                                         style: 'emphasis'      },
-  { text: "One hundred is a very special number. It's made of 10 tens!",                                                   style: 'statement'     },
+  // Wonder Phase
+  { text: "I have 1 hundred, 3 tens and 5 ones. What number am I?",                                                                 style: 'question'      },
+  { text: "Let's think about this together.",                                                                                        style: 'thinking'      },
+  { text: "When we count past ninety-nine, we reach one hundred.",                                                                  style: 'emphasis'      },
+  { text: "One hundred is a very special number. It is made of 10 tens!",                                                            style: 'statement'     },
 
-  // Story Phase — Scene 1 (storyScene1Narration)
-  { text: "Xiao Ming went to the market one sunny morning.",                                                                style: 'statement'     },
-  { text: "He saw a big box filled with mangoes.",                                                                          style: 'statement'     },
-  { text: "The sign said: 100 mangoes in this box!",                                                                       style: 'emphasis'      },
-  { text: "Xiao Ming wondered, what does 100 really mean?",                                                                style: 'thinking'      },
-  { text: "The shopkeeper explained: 100 is the same as 10 groups of 10. That's 10 tens!",                                 style: 'statement'     },
+  // Story Phase — Scene 1
+  { text: "Leo and Maya visited the sunny fresh fruit market with their class.",                                                     style: 'statement'     },
+  { text: "They saw a giant wooden crate packed with 100 sweet golden mangoes!",                                                     style: 'statement'     },
+  { text: "That is 10 rows of 10 mangoes = 100!",                                                                                   style: 'emphasis'      },
+  { text: "10 tens make One Hundred!",                                                                                               style: 'statement'     },
 
-  // Story Phase — Scene 2 (storyScene2Narration)
-  { text: "Next, Xiao Ming saw bags of mangoes on the table.",                                                             style: 'statement'     },
-  { text: "Each bag had exactly 10 mangoes.",                                                                               style: 'statement'     },
-  { text: "There were 4 bags, plus 7 single mangoes on the side.",                                                         style: 'statement'     },
-  { text: "The shopkeeper said: That's 1 hundred, 4 tens, and 7 ones.",                                                    style: 'emphasis'      },
-  { text: "Together, they make 147 mangoes!",                                                                               style: 'statement'     },
+  // Story Phase — Scene 2
+  { text: "100 is a super special number!",                                                                                         style: 'statement'     },
+  { text: "The friendly storekeeper showed Leo and Maya that 100 mangoes in a crate is the same as 10 tens.",                       style: 'statement'     },
+  { text: "On our Place Value chart: 1 in the Hundreds place, 0 in Tens, and 0 in Ones!",                                           style: 'emphasis'      },
 
-  // Story Phase — Scene 3 (storyScene3Narration)
-  { text: "The shopkeeper showed Xiao Ming a special chart.",                                                               style: 'statement'     },
-  { text: "It had three columns: Hundreds, Tens, and Ones.",                                                               style: 'emphasis'      },
-  { text: "Each digit in a number has its own place and its own value.",                                                   style: 'statement'     },
-  { text: "Now Xiao Ming understood! The position of each digit tells us how much it's worth!",                            style: 'celebration'   },
+  // Story Phase — Scene 3
+  { text: "Then the storekeeper packed an order: 1 big crate of 100 mangoes, 4 bags of 10 mangoes, and 7 single mangoes.",         style: 'statement'     },
+  { text: "Together, they make: 1 hundred + 4 tens + 7 ones = 147!",                                                                style: 'emphasis'      },
+  { text: "100 + 40 + 7 = 147!",                                                                                                    style: 'statement'     },
 
-  // Simulate Phase — Station A (simulateStationAIntro)
-  { text: "Welcome to Station A: Build It!",                                                                               style: 'thinking'      },
-  { text: "You'll see a number on the screen. Your job is to build it using base-ten blocks.",                             style: 'statement'     },
-  { text: "Drag the correct number of hundreds, tens, and ones blocks to the chart.",                                      style: 'statement'     },
+  // Story Phase — Scene 4
+  { text: "Place value works for all numbers!",                                                                                     style: 'statement'     },
+  { text: "To compare 120 and 98, look at the hundreds place first.",                                                               style: 'statement'     },
+  { text: "120 has 1 hundred, but 98 has 0 hundreds.",                                                                              style: 'emphasis'      },
+  { text: "That is why 120 is always greater than 98!",                                                                             style: 'celebration'   },
 
-  // Simulate Phase — Station B (simulateStationBIntro)
-  { text: "Welcome to Station B: Read It!",                                                                                style: 'thinking'      },
-  { text: "You'll see blocks arranged on the place value chart.",                                                          style: 'statement'     },
-  { text: "Can you figure out what number they represent? Choose the correct answer!",                                      style: 'statement'     },
+  // Simulate Phase — Station A
+  { text: "Welcome to Station A: Base-10 Block Factory!",                                                                           style: 'instruction'   },
+  { text: "Stamp Hundreds flats, Tens rods, and Ones cubes to build the target number.",                                            style: 'statement'     },
+  { text: "Use the regrouping tool when you collect 10 ones or 10 tens!",                                                           style: 'thinking'      },
 
-  // Simulate Phase — Station C (simulateStationCIntro)
-  { text: "Welcome to Station C: Compare It!",                                                                             style: 'thinking'      },
-  { text: "Which number is greater?",                                                                                      style: 'question'      },
-  { text: "Look at both arrangements carefully and decide: greater than, less than, or equal to?",                         style: 'statement'     },
+  // Simulate Phase — Station B
+  { text: "Welcome to Station B: Mystery Number Vault!",                                                                            style: 'instruction'   },
+  { text: "Turn the Hundreds, Tens, and Ones dials to decode the mystery number clues.",                                            style: 'statement'     },
+  { text: "Match the expanded form to crack open the treasure chest!",                                                              style: 'thinking'      },
 
-  // Simulate Phase — Feedback (simulateCorrectNarration)
-  { text: "That's correct! Well done!",                                                                                    style: 'encouragement' },
-  { text: "You're really understanding place value!",                                                                      style: 'celebration'   },
+  // Simulate Phase — Station C
+  { text: "Welcome to Station C: Balance Scale Comparison!",                                                                        style: 'instruction'   },
+  { text: "Weigh two numbers on the balance scale.",                                                                                style: 'statement'     },
+  { text: "Compare the hundreds, tens, and ones to choose less than, greater than, or equal to!",                                   style: 'question'      },
 
-  // Simulate Phase — Feedback (simulateIncorrectNarration)
-  { text: "Not quite right, but that's okay!",                                                                             style: 'encouragement' },
-  { text: "Let's try again. Look carefully at each place value column.",                                                   style: 'thinking'      },
+  // Simulate Phase — Station D
+  { text: "Welcome to Station D: Number Line Rocket Launch!",                                                                       style: 'instruction'   },
+  { text: "Slide the rocket to the exact target number on the number line.",                                                        style: 'statement'     },
+  { text: "Position the rocket accurately to launch into space!",                                                                   style: 'celebration'   },
 
-  // Play Phase — Intro (playIntroNarration)
-  { text: "Now it's time to test your skills with 100 questions!",                                                         style: 'statement'     },
-  { text: "Answer correctly to build your streak and earn bonus points. You've got this!",                                 style: 'encouragement' },
+  // Play Phase Feedbacks
+  { text: "That's correct! Well done!",                                                                                             style: 'celebration'   },
+  { text: "Spot on! 3 in a row! Bonus points unlocked!",                                                                            style: 'celebration'   },
+  { text: "Incredible streak! 5 in a row! You're on fire!",                                                                         style: 'celebration'   },
+  { text: "Unstoppable! 10 in a row! You are a Place Value Legend!",                                                                style: 'celebration'   },
+  { text: "Not quite, but you're learning!",                                                                                        style: 'encouragement' },
+  { text: "Look at each place value column carefully and try the next one!",                                                        style: 'thinking'      },
+  { text: "Here is a helpful clue! Check the first hint.",                                                                          style: 'thinking'      },
+  { text: "Here is a deeper hint to guide you to the answer.",                                                                      style: 'thinking'      },
+  { text: "World Complete! You conquered all 10 questions in this world!",                                                          style: 'celebration'   },
+  { text: "Ready to challenge the boss or travel to the next world?",                                                              style: 'celebration'   },
+  { text: "Boss Battle activated!",                                                                                                 style: 'emphasis'      },
+  { text: "Answer all challenge questions correctly to defeat the boss and claim your badge!",                                      style: 'statement'     },
+  { text: "Victory! You defeated the boss and claimed your special badge!",                                                         style: 'celebration'   },
+  { text: "You are truly mastering Place Value!",                                                                                   style: 'celebration'   },
 
-  // Play Phase — Streak milestones (streakNarration)
-  { text: "Amazing! You've got a 3-question streak!",                                                                      style: 'celebration'   },
-  { text: "Keep going to earn even more bonus points!",                                                                    style: 'encouragement' },
-  { text: "Incredible! 5 in a row! You're on fire!",                                                                      style: 'celebration'   },
-  { text: "You're earning maximum bonus points now!",                                                                      style: 'celebration'   },
-  { text: "Wow! 10 correct answers in a row! You're a place value master!",                                                style: 'celebration'   },
-  { text: "Keep up this amazing work!",                                                                                    style: 'celebration'   },
-
-  // Reflect Phase — Stars 3 (reflectNarration)
-  { text: "Outstanding work! You earned 3 stars!",                                                                         style: 'celebration'   },
-  { text: "You've mastered numbers to 200!",                                                                               style: 'celebration'   },
-
-  // Reflect Phase — Stars 2
-  { text: "Great job! You earned 2 stars!",                                                                                style: 'celebration'   },
-  { text: "You're doing really well with place value!",                                                                    style: 'encouragement' },
-
-  // Reflect Phase — Stars 1
-  { text: "Good effort! You earned 1 star!",                                                                               style: 'encouragement' },
-  { text: "Keep practicing and you'll get even better!",                                                                   style: 'statement'     },
-
-  // Reflect Phase — Stars 0
-  { text: "Thanks for trying!",                                                                                            style: 'encouragement' },
-  { text: "Practice makes progress. Try again to improve your score!",                                                     style: 'statement'     },
-
-  // Reflect Phase — Common endings
-  { text: "Let's review what you learned about hundreds, tens, and ones.",                                                 style: 'statement'     },
-  { text: "Are you ready to see your achievements?",                                                                       style: 'question'      },
-
-  // Generic helpers
-  { text: "Fantastic work!",                                                                                                style: 'celebration'   },
-  { text: "You're doing an amazing job!",                                                                                  style: 'celebration'   },
-  { text: "Keep trying! You're learning!",                                                                                 style: 'encouragement' },
-  { text: "Every mistake helps us learn something new.",                                                                   style: 'thinking'      },
-
-  // Reflect badge narration
-  { text: "Outstanding work! You've mastered numbers to 200!",                                                             style: 'celebration'   },
+  // Reflect Phase
+  { text: "Welcome to the Reflection Phase!",                                                                                       style: 'statement'     },
+  { text: "Let's review the key rules of place value, check your understanding, and see your scorecard.",                           style: 'thinking'      },
+  { text: "Outstanding work! You have mastered Grade 2 Place Value to 200!",                                                        style: 'celebration'   },
+  { text: "You've earned your Grand Master Trophy!",                                                                                style: 'celebration'   },
 ];
 
-// ── Helpers ─────────────────────────────────────────────────────────────────
 function slugify(text) {
   return text
     .toLowerCase()
@@ -197,20 +176,18 @@ async function generateAudio(text, style, index) {
   return { text, path: `/assets/audio/${filename}` };
 }
 
-// ── Main ────────────────────────────────────────────────────────────────────
 async function main() {
-  console.log('\n🎵  Numbers to 200 — Audio Generation\n');
+  console.log('\n🎵  Grade 2 Place Value — Audio Generation\n');
 
   if (!API_KEY || API_KEY === 'your_api_key_here') {
     console.error('❌  VITE_ELEVENLABS_API_KEY not set.');
-    console.log('   1. Copy .env.local.example → .env.local');
-    console.log('   2. Replace "your_api_key_here" with your ElevenLabs key');
-    console.log('   3. Re-run: node scripts/generate_audio.js\n');
+    console.log('   1. Set VITE_ELEVENLABS_API_KEY in .env.local');
+    console.log('   2. Re-run: node scripts/generate_audio.js\n');
     process.exit(1);
   }
 
-  console.log(`   Voice:  Alice (${VOICE_ID})`);
-  console.log(`   Model:  ${MODEL_ID}`);
+  console.log(`   Voice:   Alice (${VOICE_ID})`);
+  console.log(`   Model:   ${MODEL_ID}`);
   console.log(`   Phrases: ${PHRASES.length}\n`);
 
   const audioMapEntries = {};
@@ -230,19 +207,16 @@ async function main() {
       failed++;
     }
 
-    // Rate limit: 500ms between requests (per pipeline spec)
     if (i < PHRASES.length - 1) {
       await new Promise(r => setTimeout(r, 500));
     }
   }
 
-  // Write audioMap.js
   const audioMapPath    = path.join(__dirname, '..', 'src', 'utils', 'audioMap.js');
   const audioMapContent =
 `// Auto-generated audio map — DO NOT EDIT MANUALLY
 // Run: node scripts/generate_audio.js
 // Generated: ${new Date().toISOString()}
-// Maps exact narration text strings → pre-generated .mp3 asset paths
 
 const audioMap = ${JSON.stringify(audioMapEntries, null, 2)};
 
@@ -250,12 +224,8 @@ export default audioMap;
 `;
 
   fs.writeFileSync(audioMapPath, audioMapContent);
-
   console.log(`\n✅  Generated: ${generated}  ❌  Failed: ${failed}`);
-  console.log(`📄  audioMap written → src/utils/audioMap.js`);
-  console.log(`\n   Next steps:`);
-  console.log(`   • Run: node scripts/clean_audio.js   (remove orphaned mp3s)`);
-  console.log(`   • Run: npm run build                 (include assets in dist)\n`);
+  console.log(`📄  audioMap written → src/utils/audioMap.js\n`);
 }
 
 main().catch(err => { console.error('\nFatal:', err); process.exit(1); });

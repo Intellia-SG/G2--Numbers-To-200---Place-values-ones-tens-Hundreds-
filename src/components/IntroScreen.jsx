@@ -1,97 +1,131 @@
-import { useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { useGame } from '../context/GameContext';
-import Mascot from './shared/Mascot';
-import SpeechBubble from './shared/SpeechBubble';
-import { narrate, stopNarration } from '../utils/audio';
-import { introNarration } from '../utils/narration';
+// src/components/IntroScreen.jsx
+import React from 'react';
+import './IntroScreen.css';
+import { generateSessionQuestions } from '../utils/shuffle.js';
+import RAW_QUESTIONS from '../data/questionBank.js';
 
-/**
- * Intro Screen - Landing page for the module
- */
-export default function IntroScreen() {
-  const { advancePhase, audioEnabled } = useGame();
+const JOURNEY = [
+  { num: '01', icon: '🔍', label: 'Wonder',   desc: 'Spark curiosity' },
+  { num: '02', icon: '📖', label: 'Story',    desc: 'Leo & Maya\'s market' },
+  { num: '03', icon: '🧪', label: 'Simulate', desc: '4 interactive labs' },
+  { num: '04', icon: '🎮', label: 'Practice', desc: '10 worlds & bosses' },
+  { num: '05', icon: '📓', label: 'Reflect',  desc: 'Review & scorecard' },
+];
 
-  useEffect(() => {
-    if (audioEnabled) {
-      narrate(introNarration(), true);
-    }
-    return () => stopNarration();
-  }, [audioEnabled]);
+export default function IntroScreen({ state, dispatch }) {
+  const hasSaved = state?.phaseComplete && Object.values(state.phaseComplete).some(Boolean);
 
-  const handleBegin = () => {
-    stopNarration();
-    advancePhase();
-  };
+  function startFresh() {
+    dispatch({ type: 'LOAD_QUESTIONS', payload: generateSessionQuestions(RAW_QUESTIONS) });
+    dispatch({ type: 'SET_PHASE', payload: 'wonder' });
+  }
+
+  function resumeSession() {
+    dispatch({ type: 'SET_PHASE', payload: state.savedPhase || 'wonder' });
+  }
 
   return (
-    <div className="intro-screen" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-xl)', position: 'relative' }}>
+    <div className="intro-wrap">
       {/* Top Badge */}
-      <div className="top-badge">
-        ✨ MATHS· Grade 2
+      <div className="intro-top-badge">
+        ✨ Curriculum · Place Value (Hundreds, Tens &amp; Ones) Grade 2
       </div>
 
-      {/* Main Content */}
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        style={{ textAlign: 'center', maxWidth: '800px' }}
-      >
-        {/* Title */}
-        <h1 style={{ marginTop: 'var(--space-2xl)', marginBottom: 'var(--space-lg)' }}>
-          <span style={{ color: 'var(--text-primary)' }}>Numbers to </span>
-          <span style={{ color: 'var(--accent-gold)' }}>200</span>
-        </h1>
+      {/* Main Title */}
+      <h1 className="intro-title">
+        <span className="text-orange">Place</span> <span className="text-white">Value</span> <span className="text-orange">Quest</span>
+      </h1>
+      <h2 className="intro-subtitle">PlaceValueQuest · Master Hundreds, Tens &amp; Ones to 200</h2>
 
-        {/* Mascot with Speech Bubble */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-lg)', marginBottom: 'var(--space-xl)' }}>
-          <Mascot mood="happy" size={100} />
-          <SpeechBubble text="Ready to explore numbers beyond 100? 🚀" />
+      {/* Mascot Row */}
+      <div className="intro-mascot-row">
+        <div className="intro-mascot-circle">🦁</div>
+        <div className="intro-speech-bubble">
+          Hi! I'm Leo the Lion. Ready to explore numbers,<br />build base-10 blocks, and conquer place value? 🟨🟪🟦
         </div>
+      </div>
 
-        {/* Subtitle */}
-        <p style={{ fontSize: '1.125rem', maxWidth: '600px', margin: '0 auto var(--space-xl)' }}>
-          Join Xiao Ming on a journey to understand numbers 101–200 through stories, simulations, and fun games!
-        </p>
+      {/* Description */}
+      <p className="intro-desc">
+        Discover how <span className="text-yellow">hundreds, tens, and ones</span> work together! Build 3-digit numbers, master expanded form, compare quantities, and conquer 10 magical math worlds!
+      </p>
 
-        {/* Journey Tracker */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-md)', marginBottom: 'var(--space-xl)', flexWrap: 'wrap' }}>
-          {[
-            { icon: '❓', label: 'Wonder' },
-            { icon: '📖', label: 'Story' },
-            { icon: '🔬', label: 'Simulate' },
-            { icon: '🎮', label: 'Play' },
-            { icon: '⭐', label: 'Reflect' },
-          ].map((phase, index) => (
-            <div key={phase.label} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-xs)' }}>
-                <div style={{ fontSize: '2rem' }}>{phase.icon}</div>
-                <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>{phase.label}</div>
-              </div>
-              {index < 4 && <div style={{ fontSize: '1.5rem', color: 'var(--text-secondary)' }}>→</div>}
-            </div>
-          ))}
+      {/* Journey Card */}
+      <div className="journey-card">
+        <div className="journey-card-title">YOUR LEARNING JOURNEY · CLICK ANY PHASE TO START</div>
+
+        <div className="journey-steps-container">
+          <div className="journey-row top-row">
+            {JOURNEY.slice(0, 3).map((j, i) => (
+              <React.Fragment key={j.num}>
+                <div
+                  className="journey-step-item clickable-step"
+                  onClick={() => dispatch({ type: 'SET_PHASE', payload: j.label.toLowerCase() === 'practice' ? 'play' : j.label.toLowerCase() })}
+                  role="button"
+                  tabIndex={0}
+                  title={`Click to open ${j.label} phase`}
+                >
+                  <span className="journey-icon-circle">{j.icon}</span>
+                  <div className="journey-text-col">
+                    <span className="journey-item-title">{j.label}</span>
+                    <span className="journey-item-desc">{j.desc}</span>
+                  </div>
+                </div>
+                <span className={`journey-arrow ${i === 2 ? 'fade-arrow' : ''}`}>→</span>
+              </React.Fragment>
+            ))}
+          </div>
+
+          <div className="journey-row bottom-row">
+            {JOURNEY.slice(3, 5).map((j, i) => (
+              <React.Fragment key={j.num}>
+                <div
+                  className="journey-step-item clickable-step"
+                  onClick={() => dispatch({ type: 'SET_PHASE', payload: j.label.toLowerCase() === 'practice' ? 'play' : j.label.toLowerCase() })}
+                  role="button"
+                  tabIndex={0}
+                  title={`Click to open ${j.label} phase`}
+                >
+                  <span className="journey-icon-circle">{j.icon}</span>
+                  <div className="journey-text-col">
+                    <span className="journey-item-title">{j.label}</span>
+                    <span className="journey-item-desc">{j.desc}</span>
+                  </div>
+                </div>
+                {i === 0 && <span className="journey-arrow">→</span>}
+              </React.Fragment>
+            ))}
+          </div>
         </div>
+      </div>
 
-        {/* CTA Button */}
-        <motion.button
-          className="btn btn-primary"
-          onClick={handleBegin}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          style={{ fontSize: '1.25rem', padding: '16px 48px', marginBottom: 'var(--space-lg)' }}
-        >
+      {/* Actions */}
+      <div className="intro-ctas">
+        <button className="btn btn-primary btn-lg intro-cta-main" onClick={startFresh}>
           🚀 Begin Your Journey!
-        </motion.button>
+        </button>
+        {hasSaved && (
+          <button className="btn btn-outline" onClick={resumeSession} style={{ marginTop: '10px' }}>
+            ↩ Resume Session
+          </button>
+        )}
+      </div>
 
-        {/* Feature Chips */}
-        <div className="feature-chips">
-          <div className="feature-chip">📊 Place Value</div>
-          <div className="feature-chip">🔬 Simulations</div>
-          <div className="feature-chip">🎯 100 Questions</div>
+      {/* Bottom Cards */}
+      <div className="intro-bottom-cards">
+        <div className="bottom-card">
+          <div className="bottom-card-icon" style={{ color: '#ff6b6b' }}>🎯</div>
+          <div>100 Questions</div>
         </div>
-      </motion.div>
+        <div className="bottom-card">
+          <div className="bottom-card-icon" style={{ color: '#feca57' }}>🧱</div>
+          <div>Base-10 Blocks</div>
+        </div>
+        <div className="bottom-card">
+          <div className="bottom-card-icon" style={{ color: '#66bb6a' }}>✨</div>
+          <div>Badges &amp; XP</div>
+        </div>
+      </div>
     </div>
   );
 }

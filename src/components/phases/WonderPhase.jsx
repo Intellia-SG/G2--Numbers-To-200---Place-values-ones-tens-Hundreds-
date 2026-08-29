@@ -1,168 +1,104 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { useGame } from '../../context/GameContext';
-import Mascot from '../shared/Mascot';
-import SpeechBubble from '../shared/SpeechBubble';
-import { narrate, stopNarration } from '../../utils/audio';
-import { wonderNarration } from '../../utils/narration';
+// src/components/phases/WonderPhase.jsx
+import React, { useEffect } from 'react';
+import './WonderPhase.css';
+import Mascot from '../shared/Mascot.jsx';
+import { useAudio } from '../../hooks/useAudio.js';
+import { wonderNarration } from '../../utils/narration.js';
 
-/**
- * Wonder Phase - Spark curiosity with a hook question
- */
-export default function WonderPhase() {
-  const { advancePhase, audioEnabled } = useGame();
-  const [showContinue, setShowContinue] = useState(false);
+const PARTICLES = ['100', '10', '1', '🟨', '🟪', '🟦', '⭐', '🏆', '🎯', '✨'];
+
+export default function WonderPhase({ state, dispatch }) {
+  const { narrate, stopAll } = useAudio(state?.audioEnabled ?? true);
 
   useEffect(() => {
-    if (audioEnabled) {
-      narrate(wonderNarration(), true);
-    }
+    const segs = wonderNarration();
+    narrate(segs);
+    return () => stopAll();
+  }, [narrate, stopAll]);
 
-    // Enable continue button after ~5 seconds (block animation completes at 3s + buffer)
-    const timer = setTimeout(() => {
-      setShowContinue(true);
-    }, 5000);
-
-    return () => {
-      stopNarration();
-      clearTimeout(timer);
-    };
-  }, [audioEnabled]);
-
-  const handleContinue = () => {
-    stopNarration();
-    advancePhase();
-  };
+  function handleInvestigate() {
+    stopAll();
+    dispatch({ type: 'COMPLETE_PHASE', payload: 'wonder' });
+    dispatch({ type: 'SET_PHASE', payload: 'story' });
+  }
 
   return (
-    <div className="wonder-phase" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 'var(--space-xl)', position: 'relative' }}>
-      {/* Animated Question Mark Orb */}
-      <motion.div
-        initial={{ scale: 0, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.8, type: 'spring' }}
-        style={{
-          fontSize: '6rem',
-          marginBottom: 'var(--space-xl)',
-          filter: 'drop-shadow(0 0 20px rgba(124, 58, 237, 0.6))',
-        }}
-      >
-        <motion.div
-          animate={{
-            scale: [1, 1.1, 1],
-            rotate: [0, 5, -5, 0],
-          }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-            ease: 'easeInOut',
-          }}
-        >
-          ❓
-        </motion.div>
-      </motion.div>
-
-      {/* Hook Question */}
-      <motion.div
-        className="glass-card"
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5, duration: 0.6 }}
-        style={{ maxWidth: '600px', textAlign: 'center', marginBottom: 'var(--space-xl)' }}
-      >
-        <h2 style={{ color: 'var(--accent-gold)', marginBottom: 'var(--space-lg)' }}>
-          I have 1 hundred, 3 tens and 5 ones.
-        </h2>
-        <h2 style={{ color: 'var(--text-primary)' }}>
-          What number am I?
-        </h2>
-
-        {/* Thought Bubble with Base-Ten Blocks Animation */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          style={{
-            marginTop: 'var(--space-xl)',
-            padding: 'var(--space-lg)',
-            background: 'rgba(0, 0, 0, 0.2)',
-            borderRadius: 'var(--radius-md)',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: 'var(--space-lg)',
-            flexWrap: 'wrap',
-          }}
-        >
-          {/* 1 Hundred Block */}
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 2, type: 'spring' }}
-            style={{ textAlign: 'center' }}
+    <div className="wonder-wrap">
+      {/* Floating particles */}
+      <div className="wonder-particles" aria-hidden="true">
+        {PARTICLES.map((p, i) => (
+          <span
+            key={i}
+            className="wonder-particle"
+            style={{
+              left: `${5 + (i * 9.5) % 90}%`,
+              top: `${5 + (i * 7.5) % 80}%`,
+              animationDelay: `${i * 0.6}s`,
+              fontSize: `${1.1 + (i % 3) * 0.4}rem`,
+            }}
           >
-            <div style={{ fontSize: '3rem' }}>🟨</div>
-            <div style={{ fontSize: '0.875rem', marginTop: 'var(--space-xs)' }}>1 hundred</div>
-          </motion.div>
+            {p}
+          </span>
+        ))}
+      </div>
 
-          {/* 3 Tens Blocks */}
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 2.5, type: 'spring' }}
-            style={{ textAlign: 'center' }}
-          >
-            <div style={{ display: 'flex', gap: 'var(--space-xs)' }}>
-              <div style={{ fontSize: '2rem' }}>🟪</div>
-              <div style={{ fontSize: '2rem' }}>🟪</div>
-              <div style={{ fontSize: '2rem' }}>🟪</div>
+      <div className="wonder-content anim-slide-up">
+        {/* Main hook card */}
+        <div className="wonder-card glass-card">
+          <div className="wonder-stadium-icon" aria-hidden="true">❓</div>
+          <h1 className="wonder-title headline">The Big Place Value Mystery!</h1>
+
+          <div className="wonder-number-display">
+            <span className="number-display wonder-num">100 + 30 + 5 ➔ ???</span>
+          </div>
+
+          <div className="wonder-question-card">
+            <p className="body-text wonder-q">
+              I have <strong className="wonder-em">1 hundred flat, 3 ten-rods, and 5 unit cubes</strong>…
+            </p>
+            <p className="body-text wonder-q">
+              What number am I, and why is <span className="wonder-highlight">100 made of 10 tens</span>?
+            </p>
+          </div>
+
+          {/* Block preview teaser */}
+          <div className="wonder-blocks-teaser">
+            <div className="teaser-item">
+              <span className="teaser-block hundred-teaser">100</span>
+              <span className="teaser-lbl">1 Hundred</span>
             </div>
-            <div style={{ fontSize: '0.875rem', marginTop: 'var(--space-xs)' }}>3 tens</div>
-          </motion.div>
-
-          {/* 5 Ones Blocks */}
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 3, type: 'spring' }}
-            style={{ textAlign: 'center' }}
-          >
-            <div style={{ display: 'flex', gap: 'var(--space-xs)' }}>
-              <div style={{ fontSize: '1rem' }}>🟦</div>
-              <div style={{ fontSize: '1rem' }}>🟦</div>
-              <div style={{ fontSize: '1rem' }}>🟦</div>
-              <div style={{ fontSize: '1rem' }}>🟦</div>
-              <div style={{ fontSize: '1rem' }}>🟦</div>
+            <span className="teaser-plus">+</span>
+            <div className="teaser-item">
+              <div className="teaser-rods">
+                <span className="ten-teaser">10</span>
+                <span className="ten-teaser">10</span>
+                <span className="ten-teaser">10</span>
+              </div>
+              <span className="teaser-lbl">3 Tens</span>
             </div>
-            <div style={{ fontSize: '0.875rem', marginTop: 'var(--space-xs)' }}>5 ones</div>
-          </motion.div>
-        </motion.div>
-      </motion.div>
+            <span className="teaser-plus">+</span>
+            <div className="teaser-item">
+              <div className="teaser-cubes">
+                <span className="cube-teaser">1</span>
+                <span className="cube-teaser">1</span>
+                <span className="cube-teaser">1</span>
+                <span className="cube-teaser">1</span>
+                <span className="cube-teaser">1</span>
+              </div>
+              <span className="teaser-lbl">5 Ones</span>
+            </div>
+          </div>
 
-      {/* Mascot */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 3.5 }}
-        style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--space-md)', marginBottom: 'var(--space-xl)' }}
-      >
-        <Mascot mood="thinking" size={80} />
-        <SpeechBubble text="Let's think about this together..." />
-      </motion.div>
+          {/* Mascot */}
+          <div className="wonder-mascot-row">
+            <Mascot mood="curious" message="Let's investigate how hundreds, tens, and ones build numbers!" size="sm" />
+          </div>
 
-      {/* Continue Button */}
-      <motion.button
-        className="btn btn-primary"
-        onClick={handleContinue}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: showContinue ? 1 : 0.5 }}
-        disabled={!showContinue}
-        whileHover={showContinue ? { scale: 1.05 } : {}}
-        whileTap={showContinue ? { scale: 0.95 } : {}}
-        style={{ cursor: showContinue ? 'pointer' : 'not-allowed' }}
-      >
-        Continue to Story →
-      </motion.button>
+          <button className="btn btn-primary btn-lg wonder-cta" onClick={handleInvestigate}>
+            Start Investigation 🔍
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

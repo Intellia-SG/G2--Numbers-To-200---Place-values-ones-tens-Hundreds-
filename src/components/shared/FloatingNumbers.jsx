@@ -1,50 +1,40 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+// src/components/shared/FloatingNumbers.jsx
+import React, { useMemo } from 'react';
+import './FloatingNumbers.css';
 
-/**
- * Floating Numbers Background
- * Random numbers 101-200 floating across the screen
- */
+const SYMBOLS = ['100', '10', '1', '147', '200', '125', '168', '199', '105', '180', '135', '🟨', '🟪', '🟦', '⭐'];
+
 export default function FloatingNumbers() {
-  const [numbers, setNumbers] = useState([]);
-
-  useEffect(() => {
-    // Generate 15 random floating numbers
-    const floatingNums = Array.from({ length: 15 }).map((_, i) => ({
+  const particles = useMemo(() => {
+    return Array.from({ length: 18 }).map((_, i) => ({
       id: i,
-      value: Math.floor(Math.random() * 100) + 101, // 101-200
-      x: Math.random() * 100, // % position
-      delay: Math.random() * 5, // stagger start
-      duration: 15 + Math.random() * 10, // 15-25s
+      symbol: SYMBOLS[i % SYMBOLS.length],
+      left: `${(i * 5.8 + 2) % 94}%`,
+      top: `${(i * 7.3 + 4) % 90}%`,
+      duration: `${14 + (i % 7) * 3}s`,
+      delay: `${(i * 0.8) % 6}s`,
+      size: `${0.9 + (i % 4) * 0.3}rem`,
+      opacity: 0.08 + (i % 3) * 0.04,
     }));
-    setNumbers(floatingNums);
   }, []);
 
   return (
-    <div className="floating-numbers">
-      {numbers.map((num) => (
-        <motion.div
-          key={num.id}
-          className="floating-number"
+    <div className="floating-symbols-layer" aria-hidden="true">
+      {particles.map((p) => (
+        <span
+          key={p.id}
+          className="floating-symbol"
           style={{
-            left: `${num.x}%`,
-            top: '-50px',
-          }}
-          animate={{
-            y: ['0vh', '110vh'],
-            x: [0, Math.random() * 100 - 50],
-            rotate: [0, 360],
-            opacity: [0, 0.1, 0.1, 0],
-          }}
-          transition={{
-            duration: num.duration,
-            delay: num.delay,
-            repeat: Infinity,
-            ease: 'linear',
+            left: p.left,
+            top: p.top,
+            fontSize: p.size,
+            opacity: p.opacity,
+            animationDuration: p.duration,
+            animationDelay: p.delay,
           }}
         >
-          {num.value}
-        </motion.div>
+          {p.symbol}
+        </span>
       ))}
     </div>
   );
