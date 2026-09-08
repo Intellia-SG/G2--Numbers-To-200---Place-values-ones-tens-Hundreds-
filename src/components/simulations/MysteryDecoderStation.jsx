@@ -85,10 +85,15 @@ export default function MysteryDecoderStation({ onComplete, audioEnabled }) {
     <div className={`station-wrap ${shake ? 'anim-shake' : ''}`}>
       {/* Target Banner */}
       <div className="station-target-banner">
-        <span className="target-badge">🗝️ Vault {challIdx + 1} of {VAULT_CHALLENGES.length}</span>
-        <h3 className="target-heading">Decode the Secret Vault Number</h3>
-        <p className="target-desc">{challenge.clue}</p>
-        <span className="expanded-hint-pill">Hint / Expanded Form: {challenge.expanded}</span>
+        <div className="target-badge-row">
+          <span className="target-badge">🗝️ Vault Riddle {challIdx + 1} of {VAULT_CHALLENGES.length}</span>
+        </div>
+        <h3 className="target-heading">
+          {challenge.clue}
+        </h3>
+        <div>
+          <span className="expanded-hint-pill">💡 Clue (Expanded Form): {challenge.expanded}</span>
+        </div>
       </div>
 
       {/* 3-Dial Vault Interface */}

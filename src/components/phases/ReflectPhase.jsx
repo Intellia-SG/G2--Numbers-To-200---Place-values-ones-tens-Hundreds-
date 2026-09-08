@@ -86,9 +86,11 @@ export default function ReflectPhase({ state, dispatch }) {
       <div className="reflect-wrap">
         <div className="trophy-card glass-card anim-bounce-in">
           <div className="trophy-icon">🏆</div>
-          <h1 className="trophy-title headline">You're a Place Value Grand Master!</h1>
+          <h1 className="trophy-title headline" style={{ fontSize: '1.6rem' }}>
+            Outstanding work! You have mastered Grade 2 Place Value to 200!
+          </h1>
           <p className="trophy-sub subheadline" style={{ color: 'var(--gold)' }}>
-            Hundreds, Tens &amp; Ones Mastery Complete ✅
+            You've earned your Grand Master Trophy! 🌟
           </p>
 
           {/* Stats Breakdown */}
@@ -154,10 +156,10 @@ export default function ReflectPhase({ state, dispatch }) {
       <div className="reflect-card glass-card anim-slide-up">
         <div className="reflect-header">
           <span className="reflect-badge">📓 Learning Reflection &amp; Scorecard</span>
-          <h2 className="reflect-title subheadline">Reflect on Your Place Value Journey</h2>
+          <h2 className="reflect-title subheadline">Welcome to the Reflection Phase!</h2>
         </div>
 
-        <Mascot mood="curious" message="Let's review what we learned and check your final scorecard!" size="sm" />
+        <Mascot mood="curious" message="Let's review the key rules of place value, check your understanding, and see your scorecard." size="sm" />
 
         {/* Self-assessment Concept Check */}
         <div className="reflect-quiz-container">

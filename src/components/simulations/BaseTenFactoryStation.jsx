@@ -97,11 +97,13 @@ export default function BaseTenFactoryStation({ onComplete, audioEnabled }) {
     <div className={`station-wrap ${shake ? 'anim-shake' : ''}`}>
       {/* Target Goal Banner */}
       <div className="station-target-banner">
-        <span className="target-badge">🎯 Task {challIdx + 1} of {CHALLENGES.length}</span>
+        <div className="target-badge-row">
+          <span className="target-badge">🎯 Task {challIdx + 1} of {CHALLENGES.length}</span>
+        </div>
         <h3 className="target-heading">
           Build Target Number: <strong className="target-num-highlight">{challenge.target}</strong>
         </h3>
-        <p className="target-desc">{challenge.desc}</p>
+        <p className="target-desc">👉 {challenge.desc}</p>
       </div>
 
       {/* Live Workspace Mat */}

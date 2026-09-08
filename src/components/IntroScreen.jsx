@@ -1,8 +1,10 @@
 // src/components/IntroScreen.jsx
-import React from 'react';
+import React, { useEffect } from 'react';
 import './IntroScreen.css';
 import { generateSessionQuestions } from '../utils/shuffle.js';
 import RAW_QUESTIONS from '../data/questionBank.js';
+import { useAudio } from '../hooks/useAudio.js';
+import { introNarration } from '../utils/narration.js';
 
 const JOURNEY = [
   { num: '01', icon: '🔍', label: 'Wonder',   desc: 'Spark curiosity' },
@@ -13,14 +15,27 @@ const JOURNEY = [
 ];
 
 export default function IntroScreen({ state, dispatch }) {
+  const { narrate, stopAll } = useAudio(state?.audioEnabled ?? true);
   const hasSaved = state?.phaseComplete && Object.values(state.phaseComplete).some(Boolean);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      narrate(introNarration());
+    }, 400);
+    return () => {
+      clearTimeout(timer);
+      stopAll();
+    };
+  }, [narrate, stopAll]);
+
   function startFresh() {
+    stopAll();
     dispatch({ type: 'LOAD_QUESTIONS', payload: generateSessionQuestions(RAW_QUESTIONS) });
     dispatch({ type: 'SET_PHASE', payload: 'wonder' });
   }
 
   function resumeSession() {
+    stopAll();
     dispatch({ type: 'SET_PHASE', payload: state.savedPhase || 'wonder' });
   }
 
@@ -41,13 +56,13 @@ export default function IntroScreen({ state, dispatch }) {
       <div className="intro-mascot-row">
         <div className="intro-mascot-circle">🦁</div>
         <div className="intro-speech-bubble">
-          Hi! I'm Leo the Lion. Ready to explore numbers,<br />build base-10 blocks, and conquer place value? 🟨🟪🟦
+          Ready to explore numbers beyond 100? 🟨🟪🟦
         </div>
       </div>
 
       {/* Description */}
       <p className="intro-desc">
-        Discover how <span className="text-yellow">hundreds, tens, and ones</span> work together! Build 3-digit numbers, master expanded form, compare quantities, and conquer 10 magical math worlds!
+        Join <span className="text-yellow">Leo and Maya</span> on an adventure to master hundreds, tens, and ones through stories, interactive labs, and boss battles! Let's discover how place value builds every number up to 200.
       </p>
 
       {/* Journey Card */}

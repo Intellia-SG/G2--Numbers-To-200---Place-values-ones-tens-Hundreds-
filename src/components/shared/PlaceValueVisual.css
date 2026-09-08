@@ -155,3 +155,31 @@
 .compact .ten-rod { width: 12px; height: 38px; }
 .compact .one-cube { width: 14px; height: 14px; }
 .compact .pv-digit { font-size: 1.6rem; }
+
+@media (max-width: 440px) {
+  .pv-blocks-columns {
+    gap: 6px;
+  }
+  .pv-block-col {
+    padding: 6px 4px;
+  }
+  .pv-block-label {
+    font-size: 0.74rem;
+  }
+  .hundred-flat {
+    width: 36px;
+    height: 36px;
+    font-size: 0.8rem;
+  }
+  .ten-rod {
+    width: 11px;
+    height: 36px;
+  }
+  .one-cube {
+    width: 13px;
+    height: 13px;
+  }
+  .pv-digit {
+    font-size: 1.5rem;
+  }
+}

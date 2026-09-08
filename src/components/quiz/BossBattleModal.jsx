@@ -50,8 +50,9 @@ export default function BossBattleModal({ boss, questions, onWin, onClose, audio
             <span className="boss-emoji">{boss.emoji}</span>
           </div>
           <h2 className="boss-title">{boss.name}</h2>
+          <div style={{ color: 'var(--gold)', fontWeight: 800, marginBottom: '6px' }}>Boss Battle activated!</div>
           <p className="boss-desc">
-            Answer {questions.length} Place Value challenge questions correctly to defeat the boss!
+            Answer all challenge questions correctly to defeat the boss and claim your badge!
           </p>
           <div className="boss-lives-preview">
             Lives: {'❤️'.repeat(3)}
@@ -79,9 +80,11 @@ export default function BossBattleModal({ boss, questions, onWin, onClose, audio
           <div className="boss-avatar-pulse" style={{ background: 'rgba(76, 175, 80, 0.4)' }}>
             <span className="boss-emoji">🏆</span>
           </div>
-          <h2 className="boss-title" style={{ color: 'var(--green-light)' }}>Boss Defeated!</h2>
-          <p className="boss-desc">
-            You conquered {boss.name} and claimed the <strong>{boss.reward}</strong>!
+          <h2 className="boss-title" style={{ color: 'var(--green-light)', fontSize: '1.3rem' }}>
+            Victory! You defeated the boss and claimed your special badge!
+          </h2>
+          <p className="boss-desc" style={{ color: 'var(--gold)', fontWeight: 800 }}>
+            You are truly mastering Place Value!
           </p>
           <button className="btn btn-green" onClick={onWin}>
             Claim Reward &amp; Continue ✨

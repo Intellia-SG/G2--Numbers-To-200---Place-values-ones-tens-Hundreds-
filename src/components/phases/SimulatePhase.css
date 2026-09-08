@@ -1,11 +1,13 @@
 /* src/components/phases/SimulatePhase.css */
 .sim-wrap {
   flex: 1;
+  height: 100%;
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 8px 16px 12px;
+  justify-content: flex-start;
+  padding: clamp(2px, 0.6vh, 6px) clamp(6px, 1.2vw, 14px) clamp(4px, 0.8vh, 8px);
   width: 100%;
   box-sizing: border-box;
   overflow: hidden;
@@ -13,19 +15,23 @@
 
 .sim-card {
   width: 100%;
-  max-width: min(940px, 96vw);
+  max-width: min(960px, 98vw);
+  height: 100%;
+  max-height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 14px 18px 12px;
+  justify-content: space-between;
+  padding: clamp(6px, 1vh, 10px) clamp(10px, 1.5vw, 16px) clamp(4px, 0.7vh, 8px);
   box-sizing: border-box;
-  gap: 10px;
+  gap: clamp(4px, 0.7vh, 8px);
   overflow: hidden;
 }
 
 .sim-tabs {
   display: flex;
-  gap: 8px;
+  gap: clamp(5px, 1vw, 10px);
   width: 100%;
+  flex-shrink: 0;
   overflow-x: auto;
   padding-bottom: 2px;
 }
@@ -35,29 +41,34 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: clamp(6px, 0.8vw, 10px);
+  padding: clamp(6px, 0.9vh, 9px) clamp(8px, 1.2vw, 12px);
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.08);
-  border: 1.5px solid rgba(255, 255, 255, 0.15);
-  color: var(--text-secondary);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: clamp(0.88rem, 1.2vw, 1.02rem);
   transition: var(--transition-fast);
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.sim-tab .tab-icon {
+  font-size: 1.1em;
 }
 
 .sim-tab:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
 
 .sim-tab.active {
-  background: rgba(245, 158, 11, 0.25);
+  background: rgba(245, 158, 11, 0.28);
   border-color: var(--gold);
-  color: var(--gold-light);
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
+  color: #fde047;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
 }
 
 .sim-tab.done {
@@ -72,18 +83,26 @@
 .sim-station-area {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
 }
 
 .sim-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  gap: 12px;
-  flex-wrap: wrap;
+  padding-top: clamp(4px, 0.7vh, 8px);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.sim-footer .btn-sm {
+  font-size: clamp(0.88rem, 1.1vw, 0.98rem);
+  font-weight: 800;
+  padding: 6px 14px;
 }
 
 .sim-progress-dots {
@@ -93,16 +112,16 @@
 }
 
 .sim-dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.25);
   transition: all 0.2s ease;
 }
 
 .sim-dot.active {
   background: var(--gold);
-  width: 22px;
+  width: 20px;
   border-radius: var(--radius-pill);
 }
 
@@ -110,7 +129,9 @@
   background: #22c55e;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .sim-tab .tab-name { display: none; }
-  .sim-tab { padding: 6px 10px; }
+  .sim-tab { padding: 6px 10px; font-size: 1.1rem; }
+  .sim-footer { gap: 6px; }
+  .sim-footer .btn-sm { padding: 5px 10px; font-size: 0.85rem; }
 }

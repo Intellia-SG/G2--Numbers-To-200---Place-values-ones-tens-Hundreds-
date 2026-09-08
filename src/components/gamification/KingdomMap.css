@@ -1,11 +1,11 @@
 /* src/components/gamification/KingdomMap.css */
 .kingdom-map-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(115px, 26vw, 140px), 1fr));
+  gap: clamp(6px, 1.2vw, 12px);
   width: 100%;
   max-width: 820px;
-  margin: 14px auto;
+  margin: 10px auto;
   box-sizing: border-box;
 }
 

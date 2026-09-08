@@ -16,6 +16,9 @@
 .boss-modal-card {
   width: 100%;
   max-width: 520px;
+  max-height: calc(100vh - 30px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -28,7 +31,7 @@
 
 .boss-modal-card.battle-mode {
   max-width: 660px;
-  padding: 18px 20px;
+  padding: 16px 18px;
 }
 
 .boss-avatar-pulse {
@@ -124,4 +127,36 @@
   font-weight: 900;
   color: var(--text-secondary);
   font-size: 0.95rem;
+}
+
+@media (max-width: 480px) {
+  .boss-modal-card {
+    padding: 16px 12px;
+  }
+  .boss-avatar-pulse {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 8px;
+  }
+  .boss-emoji {
+    font-size: 2.2rem;
+  }
+  .boss-title {
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+  }
+  .boss-desc {
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+  }
+  .boss-reward-preview {
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+  }
+  .boss-hud-name {
+    font-size: 0.92rem;
+  }
+  .boss-hud-lives {
+    font-size: 1rem;
+  }
 }

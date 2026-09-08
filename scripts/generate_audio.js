@@ -103,6 +103,12 @@ const PHRASES = [
   { text: "Slide the rocket to the exact target number on the number line.",                                                        style: 'statement'     },
   { text: "Position the rocket accurately to launch into space!",                                                                   style: 'celebration'   },
 
+  // Simulate Phase Feedback
+  { text: "You built more than the target! Remove some blocks.",                                                    style: 'encouragement' },
+  { text: "Not quite enough blocks! Add more to reach the target.",                                                 style: 'encouragement' },
+  { text: "The vault stays locked! Check the clue and adjust the dials.",                                           style: 'encouragement' },
+  { text: "Not quite balanced! Look at the hundreds first, then tens, then ones.",                                  style: 'encouragement' },
+
   // Play Phase Feedbacks
   { text: "That's correct! Well done!",                                                                                             style: 'celebration'   },
   { text: "Spot on! 3 in a row! Bonus points unlocked!",                                                                            style: 'celebration'   },

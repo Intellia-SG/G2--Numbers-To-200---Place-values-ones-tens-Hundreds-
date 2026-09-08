@@ -9,10 +9,10 @@ import { useAudio } from '../../hooks/useAudio.js';
 import { simStationIntro } from '../../utils/narration.js';
 
 const STATIONS = [
-  { id: 0, label: 'A', name: 'Base-10 Builder', icon: '🧱', desc: 'Stamp & build target numbers' },
-  { id: 1, label: 'B', name: 'Mystery Decoder', icon: '🗝️', desc: 'Decode secret vault numbers' },
-  { id: 2, label: 'C', name: 'Balance Scale',   icon: '⚖️', desc: 'Compare numbers on the scale' },
-  { id: 3, label: 'D', name: 'Rocket Launch',   icon: '🚀', desc: 'Position & launch on number line' },
+  { id: 0, label: 'A', name: 'Base-10 Block Factory', icon: '🧱', desc: 'Stamp & build target numbers' },
+  { id: 1, label: 'B', name: 'Mystery Number Vault', icon: '🗝️', desc: 'Decode secret vault numbers' },
+  { id: 2, label: 'C', name: 'Balance Scale Comparison', icon: '⚖️', desc: 'Compare numbers on the scale' },
+  { id: 3, label: 'D', name: 'Number Line Rocket Launch', icon: '🚀', desc: 'Position & launch on number line' },
 ];
 
 export default function SimulatePhase({ state, dispatch }) {

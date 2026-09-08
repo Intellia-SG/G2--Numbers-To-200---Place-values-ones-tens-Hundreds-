@@ -85,9 +85,13 @@ export default function BalanceScaleStation({ onComplete, audioEnabled }) {
     <div className={`station-wrap ${shake ? 'anim-shake' : ''}`}>
       {/* Target Banner */}
       <div className="station-target-banner">
-        <span className="target-badge">⚖️ Balance Lab {challIdx + 1} of {SCALE_CHALLENGES.length}</span>
-        <h3 className="target-heading">Compare the Two Numbers</h3>
-        <p className="target-desc">Weigh both sides and pick the correct symbol: &lt;, &gt;, or =</p>
+        <div className="target-badge-row">
+          <span className="target-badge">⚖️ Comparison Question {challIdx + 1} of {SCALE_CHALLENGES.length}</span>
+        </div>
+        <h3 className="target-heading">
+          Which symbol is correct: <span className="target-num-highlight">{challenge.leftVal}</span> <span style={{ color: '#fde047', margin: '0 4px' }}>?</span> <span className="target-num-highlight">{challenge.rightVal}</span>
+        </h3>
+        <p className="target-desc">👉 Choose &lt; (less than), = (equal to), or &gt; (greater than)!</p>
       </div>
 
       {/* Physics / Visual Balance Scale */}
@@ -155,9 +159,16 @@ export default function BalanceScaleStation({ onComplete, audioEnabled }) {
 
       {/* Footer controls */}
       <div className="station-bottom-bar">
-        <div className="station-actions" style={{ margin: '0 auto' }}>
+        <div className="live-total-pill">
+          <span>Comparing:</span>
+          <strong className="total-num">{challenge.leftVal} vs {challenge.rightVal}</strong>
+          <span className="target-compare">
+            {success ? '✅ Correct!' : 'Pick < , = , or >'}
+          </span>
+        </div>
+        <div className="station-actions">
           {success && (
-            <button className="btn btn-green btn-lg anim-celebrate" onClick={nextChallenge}>
+            <button className="btn btn-green anim-celebrate" onClick={nextChallenge}>
               {challIdx + 1 < SCALE_CHALLENGES.length ? 'Next Comparison →' : 'Complete Station C! ✨'}
             </button>
           )}

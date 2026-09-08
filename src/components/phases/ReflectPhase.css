@@ -244,3 +244,50 @@
   font-size: 1.2rem;
   padding: 14px 36px;
 }
+
+@media (max-width: 600px) {
+  .reflect-wrap {
+    padding: 8px 10px 24px;
+  }
+  .reflect-card {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+  .reflect-quiz-container {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .reflect-q-text {
+    font-size: 0.95rem;
+  }
+  .trophy-card {
+    padding: 18px 12px;
+  }
+  .trophy-icon {
+    font-size: 3.2rem;
+  }
+  .trophy-title {
+    font-size: 1.5rem;
+  }
+  .trophy-stat {
+    min-width: calc(50% - 8px);
+    padding: 8px 10px;
+  }
+  .stat-value {
+    font-size: 1.4rem;
+  }
+  .stat-label {
+    font-size: 0.78rem;
+  }
+  .badge-pill {
+    padding: 6px 10px;
+    gap: 8px;
+    font-size: 0.85rem;
+  }
+  .trophy-cta {
+    width: 100%;
+    max-width: 280px;
+    font-size: 1.05rem;
+    padding: 12px 24px;
+  }
+}

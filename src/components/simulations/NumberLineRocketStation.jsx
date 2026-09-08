@@ -85,9 +85,15 @@ export default function NumberLineRocketStation({ onComplete, audioEnabled }) {
     <div className={`station-wrap ${shake ? 'anim-shake' : ''}`}>
       {/* Target Banner */}
       <div className="station-target-banner">
-        <span className="target-badge">🚀 Mission {challIdx + 1} of {ROCKET_CHALLENGES.length}</span>
-        <h3 className="target-heading">{challenge.prompt}</h3>
-        <p className="target-desc">Target Coordinate: <strong className="target-num-highlight">{challenge.target}</strong> ({challenge.hint})</p>
+        <div className="target-badge-row">
+          <span className="target-badge">🚀 Rocket Mission {challIdx + 1} of {ROCKET_CHALLENGES.length}</span>
+        </div>
+        <h3 className="target-heading">
+          {challenge.prompt}
+        </h3>
+        <p className="target-desc">
+          🎯 Target: <strong className="target-num-highlight">{challenge.target}</strong> &nbsp;·&nbsp; 💡 Hint: {challenge.hint}
+        </p>
       </div>
 
       {/* Number Line Space Launchpad */}
@@ -157,11 +163,11 @@ export default function NumberLineRocketStation({ onComplete, audioEnabled }) {
 
         <div className="station-actions">
           {!launched ? (
-            <button className="btn btn-primary btn-lg" onClick={handleLaunch}>
+            <button className="btn btn-primary" onClick={handleLaunch}>
               🚀 Launch Rocket!
             </button>
           ) : (
-            <button className="btn btn-green btn-lg anim-celebrate" onClick={nextLaunch}>
+            <button className="btn btn-green anim-celebrate" onClick={nextLaunch}>
               {challIdx + 1 < ROCKET_CHALLENGES.length ? 'Next Flight Mission →' : 'Complete Station D! ✨'}
             </button>
           )}

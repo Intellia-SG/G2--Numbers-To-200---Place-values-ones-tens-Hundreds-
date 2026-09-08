@@ -53,11 +53,11 @@ export default function WonderPhase({ state, dispatch }) {
           </div>
 
           <div className="wonder-question-card">
-            <p className="body-text wonder-q">
-              I have <strong className="wonder-em">1 hundred flat, 3 ten-rods, and 5 unit cubes</strong>…
+            <p className="body-text wonder-q" style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--gold)' }}>
+              I have 1 hundred, 3 tens and 5 ones. What number am I?
             </p>
-            <p className="body-text wonder-q">
-              What number am I, and why is <span className="wonder-highlight">100 made of 10 tens</span>?
+            <p className="body-text wonder-q" style={{ marginTop: '8px' }}>
+              When we count past ninety-nine, we reach one hundred. <span className="wonder-highlight">One hundred is a very special number. It is made of 10 tens!</span>
             </p>
           </div>
 
@@ -91,7 +91,7 @@ export default function WonderPhase({ state, dispatch }) {
 
           {/* Mascot */}
           <div className="wonder-mascot-row">
-            <Mascot mood="curious" message="Let's investigate how hundreds, tens, and ones build numbers!" size="sm" />
+            <Mascot mood="curious" message="Let's think about this together." size="sm" />
           </div>
 
           <button className="btn btn-primary btn-lg wonder-cta" onClick={handleInvestigate}>

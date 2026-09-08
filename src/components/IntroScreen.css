@@ -234,6 +234,50 @@
 @media (max-width: 768px) {
   .journey-arrow { display: none; }
   .journey-row { gap: 8px; }
-  .intro-title { font-size: 2.2rem; }
-  .bottom-card { width: 120px; padding: 8px 12px; font-size: 0.85rem; }
+  .intro-title { font-size: clamp(2rem, 5vw, 2.6rem); }
+  .bottom-card { width: 130px; padding: 8px 12px; font-size: 0.85rem; }
+}
+
+@media (max-width: 480px) {
+  .intro-wrap { padding: 12px 10px 24px; }
+  .intro-mascot-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .intro-speech-bubble::before {
+    display: none;
+  }
+  .intro-speech-bubble {
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+  .journey-card {
+    padding: 12px 8px;
+  }
+  .clickable-step {
+    padding: 6px 8px;
+  }
+  .journey-icon-circle {
+    width: 32px;
+    height: 32px;
+    font-size: 1.05rem;
+  }
+  .journey-item-title {
+    font-size: 0.9rem;
+  }
+  .journey-item-desc {
+    font-size: 0.75rem;
+  }
+  .intro-cta-main {
+    font-size: 1.1rem;
+    padding: 12px 24px;
+    width: 100%;
+    max-width: 280px;
+  }
+  .bottom-card {
+    width: calc(50% - 8px);
+    padding: 8px;
+    font-size: 0.78rem;
+  }
 }

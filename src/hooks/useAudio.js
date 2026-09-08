@@ -1,108 +1,49 @@
 // src/hooks/useAudio.js
-// Audio Engine supporting static asset lookup, ElevenLabs dynamic fallback, and Web Audio SFX
+// Audio Engine Hook supporting static asset lookup, ElevenLabs dynamic generation, eager preloading, and Web Audio SFX
+// Fully delegates to src/utils/audio.js and complies with audio_generation_pipeline (5).md
 
-import { useRef, useCallback, useEffect } from 'react';
-import audioMap from '../utils/audioMap.js';
-
-const VOICE_SETTINGS = {
-  celebration:  { stability: 0.16, similarity_boost: 0.48, style: 0.70, use_speaker_boost: true },
-  encouragement:{ stability: 0.20, similarity_boost: 0.54, style: 0.58, use_speaker_boost: true },
-  question:     { stability: 0.24, similarity_boost: 0.58, style: 0.42, use_speaker_boost: true },
-  emphasis:     { stability: 0.22, similarity_boost: 0.56, style: 0.36, use_speaker_boost: true },
-  thinking:     { stability: 0.26, similarity_boost: 0.60, style: 0.28, use_speaker_boost: true },
-  statement:    { stability: 0.22, similarity_boost: 0.56, style: 0.44, use_speaker_boost: true },
-  instruction:  { stability: 0.22, similarity_boost: 0.56, style: 0.44, use_speaker_boost: true },
-};
-
-const VOICE_ID = 'Xb7hH8MSUJpSbSDYk0k2';
-const MODEL_ID = 'eleven_multilingual_v2';
-const blobCache = new Map();
+import { useCallback, useEffect } from 'react';
+import {
+  narrate as utilsNarrate,
+  speak as utilsSpeak,
+  stopNarration as utilsStopNarration,
+  preloadNarration as utilsPreloadNarration,
+  getAudioUrl as utilsGetAudioUrl,
+  say,
+  ask,
+  cheer,
+  emphasize,
+  think,
+  celebrate,
+  instruct,
+  encourage,
+} from '../utils/audio.js';
 
 export function useAudio(audioEnabled = true) {
-  const currentAudioRef = useRef(null);
-  const playingRef      = useRef(false);
-  const narrateIdRef    = useRef(0);
-
   useEffect(() => {
     if (!audioEnabled) {
-      narrateIdRef.current++;
-      stopAll();
+      utilsStopNarration();
     }
   }, [audioEnabled]);
 
   const stopAll = useCallback(() => {
-    narrateIdRef.current++;
-    if (currentAudioRef.current) {
-      currentAudioRef.current.pause();
-      currentAudioRef.current = null;
-    }
-    playingRef.current = false;
+    utilsStopNarration();
   }, []);
 
-  const getAudioUrl = useCallback(async (text, style = 'statement') => {
-    if (audioMap && audioMap[text]) return audioMap[text];
+  const narrate = useCallback((segments) => {
+    if (!audioEnabled || !segments || !segments.length) return;
+    utilsNarrate(segments, true);
+  }, [audioEnabled]);
 
-    const cacheKey = `${text}__${style}`;
-    if (blobCache.has(cacheKey)) return blobCache.get(cacheKey);
+  const speak = useCallback((text, style = 'statement') => {
+    if (!audioEnabled || !text) return;
+    utilsSpeak(text, style, true);
+  }, [audioEnabled]);
 
-    const apiKey = import.meta.env.VITE_ELEVENLABS_API_KEY;
-    if (!apiKey) return null;
-
-    try {
-      const settings = VOICE_SETTINGS[style] || VOICE_SETTINGS.statement;
-      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`, {
-        method: 'POST',
-        headers: {
-          'xi-api-key': apiKey,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          text,
-          model_id: MODEL_ID,
-          voice_settings: settings,
-        }),
-      });
-      if (!res.ok) throw new Error(`ElevenLabs ${res.status}`);
-      const blob = await res.blob();
-      const url  = URL.createObjectURL(blob);
-      blobCache.set(cacheKey, url);
-      return url;
-    } catch (err) {
-      console.warn('[Audio Engine] ElevenLabs dynamic request skipped:', err.message);
-      return null;
-    }
-  }, []);
-
-  const playSegment = useCallback(async (text, style, expectedId) => {
-    if (!audioEnabled || narrateIdRef.current !== expectedId) return;
-    const url = await getAudioUrl(text, style);
-    if (!url || narrateIdRef.current !== expectedId) return;
-
-    return new Promise((resolve) => {
-      const audio = new Audio(url);
-      currentAudioRef.current = audio;
-      audio.onended = () => { currentAudioRef.current = null; resolve(); };
-      audio.onerror = () => { currentAudioRef.current = null; resolve(); };
-      audio.play().catch(() => resolve());
-    });
-  }, [audioEnabled, getAudioUrl]);
-
-  const narrate = useCallback(async (segments) => {
-    if (!segments || !segments.length) return;
-    stopAll();
-    const currentId = ++narrateIdRef.current;
-    playingRef.current = true;
-
-    for (const seg of segments) {
-      if (narrateIdRef.current !== currentId) break;
-      await playSegment(seg.text, seg.style, currentId);
-      if (narrateIdRef.current !== currentId) break;
-      await new Promise(r => setTimeout(r, 180));
-    }
-    if (narrateIdRef.current === currentId) {
-      playingRef.current = false;
-    }
-  }, [stopAll, playSegment]);
+  const preloadNarration = useCallback((segments) => {
+    if (!audioEnabled) return;
+    utilsPreloadNarration(segments);
+  }, [audioEnabled]);
 
   // Web Audio SFX Synthesizer
   const playTone = useCallback((frequencies, durations) => {
@@ -139,17 +80,21 @@ export function useAudio(audioEnabled = true) {
 
   return {
     narrate,
+    speak,
     stopAll,
+    preloadNarration,
+    getAudioUrl: utilsGetAudioUrl,
     sounds,
-    say:       (text) => ({ text, style: 'statement' }),
-    ask:       (text) => ({ text, style: 'question' }),
-    cheer:     (text) => ({ text, style: 'celebration' }),
-    emphasize: (text) => ({ text, style: 'emphasis' }),
-    think:     (text) => ({ text, style: 'thinking' }),
-    celebrate: (text) => ({ text, style: 'celebration' }),
-    instruct:  (text) => ({ text, style: 'instruction' }),
-    encourage: (text) => ({ text, style: 'encouragement' }),
+    say,
+    ask,
+    cheer,
+    emphasize,
+    think,
+    celebrate,
+    instruct,
+    encourage,
   };
 }
 
 export default useAudio;
+

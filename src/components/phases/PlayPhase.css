@@ -9,7 +9,9 @@
   margin: 0 auto;
   padding: 4px 12px 14px;
   box-sizing: border-box;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Compact Sleek Top Bar */
@@ -188,7 +190,31 @@
 }
 
 @media (max-width: 600px) {
-  .play-top-bar { padding: 4px 8px; }
-  .topic-name { font-size: 0.8rem; }
-  .hud-pill-mini { font-size: 0.75rem; padding: 2px 6px; }
+  .play-top-bar {
+    padding: 6px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .play-topic-compact {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .topic-name {
+    font-size: 0.82rem;
+  }
+  .topic-mini-btn {
+    font-size: 0.72rem;
+    padding: 2px 6px;
+  }
+  .play-hud-compact {
+    gap: 4px;
+    margin-left: auto;
+  }
+  .hud-pill-mini {
+    font-size: 0.75rem;
+    padding: 2px 6px;
+  }
+  .play-map-card {
+    padding: 12px 10px;
+  }
 }
