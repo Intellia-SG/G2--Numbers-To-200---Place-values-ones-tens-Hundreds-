@@ -29,27 +29,29 @@
 
 .sim-tabs {
   display: flex;
-  gap: clamp(5px, 1vw, 10px);
+  flex-wrap: wrap;
+  gap: clamp(4px, 0.7vw, 8px);
   width: 100%;
   flex-shrink: 0;
-  overflow-x: auto;
-  padding-bottom: 2px;
+  padding: 2px;
+  box-sizing: border-box;
 }
 
 .sim-tab {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(6px, 0.8vw, 10px);
-  padding: clamp(6px, 0.9vh, 9px) clamp(8px, 1.2vw, 12px);
+  gap: clamp(4px, 0.5vw, 7px);
+  padding: clamp(5px, 0.8vh, 8px) clamp(8px, 0.9vw, 11px);
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.08);
   border: 1.5px solid rgba(255, 255, 255, 0.18);
   color: #e2e8f0;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(0.88rem, 1.2vw, 1.02rem);
+  font-size: clamp(0.76rem, 1.02vw, 0.9rem);
   transition: var(--transition-fast);
   white-space: nowrap;
   cursor: pointer;

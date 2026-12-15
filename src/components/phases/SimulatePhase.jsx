@@ -65,16 +65,11 @@ export default function SimulatePhase({ state, dispatch }) {
               aria-selected={s === st.id}
               className={`sim-tab ${s === st.id ? 'active' : ''} ${state?.simStationsComplete?.[st.id] ? 'done' : ''}`}
               onClick={() => {
-                if (st.id > s && !state?.simStationsComplete?.[s]) return;
+                if (st.id === s) return;
                 stopAll();
-                if (st.id > s) {
-                  for (let i = 0; i < st.id - s; i++) dispatch({ type: 'ADVANCE_SIM_STATION' });
-                } else if (st.id < s) {
-                  for (let i = 0; i < s - st.id; i++) dispatch({ type: 'PREV_SIM_STATION' });
-                }
+                dispatch({ type: 'SET_SIM_STATION', payload: st.id });
               }}
               aria-label={`Station ${st.label}: ${st.name}`}
-              disabled={st.id > s && !state?.simStationsComplete?.[s]}
             >
               <span className="tab-icon">{state?.simStationsComplete?.[st.id] ? '✅' : st.icon}</span>
               <span className="tab-name">{st.name}</span>
