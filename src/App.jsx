@@ -62,6 +62,9 @@ function reducer(state, action) {
     case 'PREV_SIM_STATION':
       return { ...state, currentSimStation: Math.max(state.currentSimStation - 1, 0) };
 
+    case 'SET_SIM_STATION':
+      return { ...state, currentSimStation: Math.max(0, Math.min(action.payload, 3)) };
+
     case 'COMPLETE_SIM_STATION': {
       const sc = [...state.simStationsComplete];
       sc[action.payload] = true;

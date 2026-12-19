@@ -17,12 +17,12 @@
 .story-container {
   width: 100%;
   max-width: min(1160px, 96vw);
-  height: 100%;
+  height: auto;
   max-height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -60,33 +60,39 @@
 
 .story-main-card {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
   background: rgba(26, 20, 68, 0.88);
   border: 1.5px solid rgba(130, 110, 210, 0.3);
   border-radius: var(--radius-xl);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(24px);
   overflow: hidden;
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   max-height: calc(100vh - 140px);
   box-sizing: border-box;
 }
 
 .story-image-section {
-  background: rgba(10, 10, 35, 0.6);
+  background: rgba(10, 10, 35, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   position: relative;
+  width: 100%;
   height: 100%;
+  min-height: 0;
+  padding: 0;
+  box-sizing: border-box;
   border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .story-image-container {
   width: 100%;
-  height: 100%;
+  height: auto;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -94,8 +100,10 @@
 
 .story-full-img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 180px);
+  object-fit: contain;
   display: block;
 }
 
@@ -139,8 +147,8 @@
   padding: clamp(16px, 2.5vh, 28px) clamp(18px, 2.5vw, 30px);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
+  gap: 14px;
   overflow: visible;
   box-sizing: border-box;
 }
@@ -148,7 +156,7 @@
 .story-title {
   color: var(--gold);
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
   font-weight: 900;
   margin: 0;
   line-height: 1.25;
@@ -156,7 +164,7 @@
 
 .story-text {
   font-family: var(--font-body);
-  font-size: clamp(1.02rem, 1.3vw, 1.22rem);
+  font-size: clamp(1.12rem, 1.5vw, 1.38rem);
   color: var(--text-primary);
   line-height: 1.6;
   font-weight: 700;
@@ -174,7 +182,7 @@
   color: var(--gold-light);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.05rem;
+  font-size: clamp(1.08rem, 1.35vw, 1.2rem);
   line-height: 1.4;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
@@ -206,7 +214,7 @@
 .character-name {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   color: var(--text-secondary);
 }
 
@@ -267,13 +275,17 @@
   .story-image-section {
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    height: clamp(140px, 25vh, 210px);
-    min-height: 130px;
+    height: auto;
+    min-height: 0;
+    padding: 0;
     flex-shrink: 0;
   }
-  .story-image-container,
+  .story-image-container {
+    min-height: 0;
+    height: auto;
+  }
   .story-img-fallback {
-    min-height: 130px;
+    min-height: 150px;
     height: 100%;
   }
   .story-content-section {
@@ -282,15 +294,15 @@
     overflow: visible;
   }
   .story-title {
-    font-size: 1.25rem;
+    font-size: 1.35rem;
   }
   .story-text {
-    font-size: 0.95rem;
+    font-size: 1.05rem;
     line-height: 1.5;
   }
   .story-prompt-pill {
     padding: 8px 12px;
-    font-size: 0.88rem;
+    font-size: 0.96rem;
   }
   .story-footer-nav {
     gap: 8px;

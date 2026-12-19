@@ -10,6 +10,9 @@ export function shuffleArray(array) {
 
 export function generateSessionQuestions(questionBank) {
   if (!questionBank || !Array.isArray(questionBank)) return [];
-  // Return the full ordered 100 questions structured into 10 worlds
-  return [...questionBank];
+  // Return the full ordered 100 questions with dynamically shuffled MCQ options
+  return questionBank.map((q) => ({
+    ...q,
+    options: Array.isArray(q.options) ? shuffleArray(q.options) : q.options,
+  }));
 }

@@ -1,7 +1,8 @@
 // src/components/quiz/QuestionRenderer.jsx
-import React from 'react';
+import React, { useMemo } from 'react';
 import './QuestionRenderer.css';
 import PlaceValueVisual from '../shared/PlaceValueVisual.jsx';
+import { shuffleArray } from '../../utils/shuffle.js';
 
 export default function QuestionRenderer({
   question,
@@ -14,10 +15,15 @@ export default function QuestionRenderer({
   onNext,
   canPrev,
 }) {
-  if (!question) return null;
-
-  const { category, questionText, options, visual, visualData, hint1, hint2 } = question;
+  const { category, questionText, options, visual, visualData, hint1, hint2 } = question || {};
   const categoryTag = category || 'PLACE VALUE';
+
+  const shuffledOptions = useMemo(() => {
+    if (!Array.isArray(options)) return [];
+    return shuffleArray(options);
+  }, [question?.id, questionText, options]);
+
+  if (!question) return null;
 
   return (
     <div className="qr-wrap glass-card anim-slide-up">
@@ -38,9 +44,9 @@ export default function QuestionRenderer({
 
       {/* Options grid */}
       <div className="options-grid">
-        {options?.map((opt, i) => (
+        {shuffledOptions.map((opt, i) => (
           <button
-            key={i}
+            key={`${question.id ?? questionText}-${opt}-${i}`}
             className="option-btn"
             onClick={() => !isLocked && onAnswer(opt)}
             disabled={isLocked}
